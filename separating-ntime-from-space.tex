@@ -67,7 +67,7 @@
 
 \begin{abstract}
 We show that every nondeterministic multitape Turing machine running in time $t(n)\ge n$ can be simulated deterministically in space $O(t/\sqrt{\log t})$. By the space hierarchy theorem, $\NTIME[n]\subsetneq\SPACE[n]$.
-In 1975, Hopcroft, Paul and Valiant simulated deterministic time $t$ in space $O(t/\log t)$ by recomputing intermediate configurations rather than storing them. For nondeterministic machines this fails, because a second run may make different choices. We instead recompute counts of computations, which are values of sparse networks. We compute them with the grid recursion behind Anthropic's refutation of the Exponential Time Hypothesis, using our new algebraic decomposition built from walks on the Boolean cube, and evaluate the resulting integer formula depth first, one bit at a time. Since every bit of the count is available, the same bound holds for unbounded-error probabilistic time, and $\PPTIME[n]\subsetneq\SPACE[n]$. Pushing the method to space $t/\log t$ would count the satisfying assignments of $3$-CNF formulas faster than any known algorithm. The proofs are formally verified in Lean.
+In 1975, Hopcroft, Paul and Valiant simulated deterministic time $t$ in space $O(t/\log t)$ by recomputing intermediate configurations each time they are needed. For nondeterministic machines this fails, because a second run may make different choices. We recompute counts of computations, which are values of sparse networks. We compute them with the grid recursion behind Anthropic's refutation of the Exponential Time Hypothesis, using new signed decompositions built from walks on the Boolean cube, and evaluate the resulting integer formula depth first, one bit at a time. Since every bit of the count is available, the same bound holds for unbounded-error probabilistic time, and $\PPTIME[n]\subsetneq\SPACE[n]$. Pushing the method to space $t/\log t$ would count the satisfying assignments of $3$-CNF formulas faster than any known algorithm. The proofs are formally verified in Lean.
 \end{abstract}
 
 \section{Introduction}
@@ -87,7 +87,9 @@ For every function $t(n)\ge n$,
 The simulating machine runs in time $2^{O(t/\sqrt{\log t})}$, and $t$ need not be constructible.
 \end{theorem}
 
-Here, as throughout, machines are multitape Turing machines and $\SPACE$ is deterministic space. The space hierarchy theorem turns \cref{thm:main} into separations.
+Here, as throughout, machines are multitape Turing machines and $\SPACE$ is deterministic space.
+
+It is widely believed that $\mathsf{PSPACE}$ contains problems outside $\mathsf P$, and even outside $\mathsf{NP}$, but neither separation is known. Smaller separations come from simulations like those above. The simulation of Hopcroft, Paul and Valiant gives problems in linear space that multitape machines cannot solve in time $o(n\log n)$, and Williams's simulation raises this to $n^{2-\varepsilon}$ for every $\varepsilon>0$. Both bounds concern deterministic machines. For nondeterministic machines, we know of no earlier problem in linear space shown to need more than linear time. With the space hierarchy theorem, \cref{thm:main} gives one.
 
 \begin{corollary}\label{cor:sep}\leavevmode
 \begin{enumerate}[label=(\roman*)]
@@ -98,104 +100,121 @@ Here, as throughout, machines are multitape Turing machines and $\SPACE$ is dete
 \end{enumerate}
 \end{corollary}
 
-Part~(i) settles the question Santhanam studied, in the negative. With the theorem of Paul, Pippenger, Szemer\'edi and Trotter that $\TIME[n]\subsetneq\NTIME[n]$~\cite{PPST83}, it makes both inclusions in $\TIME[n]\subseteq\NTIME[n]\subseteq\SPACE[n]$ strict. Part~(ii) is a step toward the question of Hopcroft, Paul and Valiant. Part~(iii) is a lower bound proved by an algorithm, much as their simulation separated deterministic time from space~\cite{HPV77}.
+Part~(i) settles the question Santhanam studied, in the negative. With the theorem of Paul, Pippenger, Szemer\'edi and Trotter that $\TIME[n]\subsetneq\NTIME[n]$~\cite{PPST83}, it makes both inclusions in $\TIME[n]\subseteq\NTIME[n]\subseteq\SPACE[n]$ strict. Part~(ii) is a step toward the question of Hopcroft, Paul and Valiant. It gives their inclusion with $\sqrt{\log t}$ in place of $\log t$, and with deterministic space in place of nondeterministic space. Part~(iii) is a lower bound proved by an algorithm, much as their simulation separated deterministic time from space~\cite{HPV77}.
 
-The idea is to count rather than search. Our simulation never follows the guesses of a single computation; it sums over all of them and computes the number of accepting choice strings. Suppose two groups of time intervals of the computation share some boundary data $\theta$: states, head positions and the tape contents that pass from one group to the other. If $A(z)$ and $B(z)$ count the local choice strings on the two sides that are consistent with $\theta$, then
+To prove \cref{thm:main}, we count the accepting choice strings. Suppose two groups of time intervals share some boundary data $\theta$, the states, head positions and tape contents that pass between them. If $A(\theta)$ and $B(\theta)$ count the local choice strings on the two sides that are consistent with $\theta$, then
 \[
 \sum_\theta A(\theta)\,B(\theta)
 \]
-counts the compatible pairs. Each factor depends on $\theta$ alone. It can be recomputed whenever it is needed, and the two sides always fit together.
+counts the compatible pairs. Each factor depends on $\theta$ alone, so it can be recomputed whenever it is needed, and the two sides always fit together.
 
-This makes recomputation consistent, but does not yet save space: the boundary data $\theta$ can be as long as the computation. To shorten the sums, we use algebraic decompositions from the refutations of the Exponential Time Hypothesis~\cite{Ope26,Ant26}, the conjecture that $3$-SAT on $n$ variables needs time $2^{\Omega(n)}$~\cite{IP01}. Before these works, no algorithm was known to count the satisfying assignments of a $3$-CNF formula with $m$ clauses in time $2^{o(m)}$; their algorithms take time $2^{O(m/\sqrt{\log m})}$~\cite[App.~D.2]{Ope26},~\cite[Main Theorem]{Ant26}.
+The sums are long, however, since $\theta$ can be as long as the computation. To shorten them, we use the counting algorithms behind two recent refutations~\cite{Ope26,Ant26} of the Exponential Time Hypothesis, the conjecture that $3$-SAT on $n$ variables needs time $2^{\Omega(n)}$~\cite{IP01}. These algorithms count the satisfying assignments of a $3$-CNF formula with $m$ clauses in time $2^{O(m/\sqrt{\log m})}$~\cite[App.~D.2]{Ope26},~\cite[Main Theorem]{Ant26}; before them, no $2^{o(m)}$ algorithm was known.
 
-These counting bounds do not directly give our simulation. Standard reductions encode a computation of length $t$ by a formula of size $O(t\log t)$~\cite{PF79,Coo88}; substituting this size into the counting bound gives no saving over brute force. The blocking of Hopcroft, Paul and Valiant gives $O(t)$ variables instead, but its constraints have arity $\Theta(\log t)$, and the network they form is too large to store. The counting algorithms bound time, not space. We need a counting algorithm that reads the network through local queries and computes each bit of its value in space $O(t/\sqrt{\log t})$; \cref{thm:transfer} reduces \cref{thm:main} to exactly this problem.
+They count formulas, so a computation must first become one. Standard reductions encode a computation of length $t$ by a formula of size $O(t\log t)$~\cite{PF79,Coo88}, and at that size the counting bound, $2^{O(t\sqrt{\log t})}$, is worse than trying all $2^t$ choice strings. The blocking of Hopcroft, Paul and Valiant gives $O(t)$ variables, but its constraints have arity $\Theta(\log t)$, and the network they form is too large to store in space $o(t)$. So we need a counting algorithm that reads the network through local queries and computes each bit of its value in space $O(t/\sqrt{\log t})$; \cref{thm:transfer} reduces \cref{thm:main} to this problem.
 
-We obtain such an algorithm from the grid recursion of Anthropic~\cite{Ant26}, using a new decomposition together with a quadratic potential that Zhuang also found~\cite{Zhu26}. Evaluating the recursion depth first over the integers then gives space about the logarithm of its running time. The square-root saving comes from about $\log\log t$ merges, each halving this quadratic potential.
-
-Because the simulator computes any bit of the exact number of accepting choice strings, it handles unbounded error as well. So $\PPTIME[t]$ and $\BPTIME[t]$ lie in $\SPACE[t/\sqrt{\log t}\,]$ (\cref{thm:counting-classes}), which gives part~(iv).
+We obtain one from the grid recursion of Anthropic~\cite{Ant26}, with new pieces, and with a quadratic potential that Zhuang found independently~\cite{Zhu26}. Evaluated depth first over the integers, the recursion runs in space about the logarithm of its running time. The square-root saving comes from about $\log\log t$ merges, each halving the potential. Since the simulator computes any bit of the exact count, it handles unbounded error as well, and $\PPTIME[t]$ and $\BPTIME[t]$ lie in $\SPACE[t/\sqrt{\log t}\,]$ (\cref{thm:counting-classes}), which gives part~(iv).
 
 \subsection{Overview of the proof}\label{sec:overview}
 
-The simulation begins by turning computations into networks. Following Hopcroft, Paul and Valiant, cut time into intervals of $\beta=\lceil\log t\rceil$ steps and every tape into blocks of $\beta$ cells. A head moves by at most one block per interval, so the head schedule, which records these moves, takes $O(t/\log t)$ bits. Fix one schedule. Put a Boolean variable on every bit that an interval leaves behind, and on every interval a constraint that counts the local choice strings turning what it reads into what it writes. A tape block keeps its contents between visits, so each variable is touched by at most two intervals, and the constraints form a network $G$ with $O(t)$ edges. Its value $Z(G)$ is the number of accepting choice strings that follow the schedule. Since these counts are nonnegative, the input is accepted exactly when $Z(G)>0$ for some schedule, and the simulator tries the schedules one at a time.
+The simulation begins by turning computations into networks. Following Hopcroft, Paul and Valiant, cut time into intervals of about $\log t$ steps and every tape into blocks of as many cells. A head moves by at most one block per interval, so the head schedule, which records these moves, takes $O(t/\log t)$ bits. Fix one schedule. Put a Boolean variable on every bit that an interval leaves behind, and on every interval a constraint counting the local choice strings that turn what it reads into what it writes. A tape block keeps its contents between visits, so each variable meets at most two intervals, and the constraints form a network $G$ with $O(t)$ edges.
 
-What remains is to compute the bits of $Z(G)$, for a network of size $s=O(t)$, in space $O(s/\sqrt{\log s})$. We write $Z(G)$ as an arithmetic formula over the integers whose sums and products are indexed by bit strings. Any bit of such a formula can be computed depth first, adding children one binary column at a time, in space about the total length of the indices on one root-to-leaf path (\cref{lem:formula}); this is the principle behind the work of Borodin~\cite{Bor77} and of Lokshtanov and Nederlof~\cite{LN10}. A brute-force formula sums over all $O(s)$ bits of the edges and needs linear space. To save space, we must shorten the indices.
+The value $Z(G)$ of the network is the sum, over all assignments, of the product of the constraints. It counts the accepting choice strings that follow the schedule, because a choice string fixes everything the intervals leave behind and the last constraint requires acceptance. The simulator tries the schedules one at a time and accepts when some $Z(G)$ is positive.
 
-We shorten them by a recursion on cliques. Following Williams's algorithm for $2$-CSP~\cite{Wil05}, group the vertices of the network into $q=2^{h_*}$ nodes with $h_*$-bit names. Each pair of nodes now shares a string, the bits of the edges between them, and $Z(G)$ becomes a sum over these strings of a product of one table entry per node. Read the first half of each name as a row and the second half as a column of a square grid. Merging the nodes of each row leaves $2^{h_*/2}$ nodes whose names have $h_*/2$ bits, and so does merging the columns. The table of a merged node sums over the strings inside its row or column.
+So we must compute the bits of $Z(G)$, for a network of size $s=O(t)$, in space $O(s/\sqrt{\log s})$. We write $Z(G)$ as a formula over the integers whose sums and products are indexed by bit strings. Any bit of such a formula can be computed depth first, one binary column at a time, in space about the total length of the indices on a root-to-leaf path (\cref{lem:formula}), the principle behind the work of Borodin~\cite{Bor77} and of Lokshtanov and Nederlof~\cite{LN10}. Brute force sums over all $O(s)$ edge bits at once and needs linear space, so the indices must be shortened.
 
-In a row merge, pairs inside a row vanish into the merged node, and pairs inside a column are carried along unchanged. Pairs whose endpoints differ in both row and column cause the difficulty. Two rows and two columns determine a rectangle with corners $x$ and $y$ in the upper row and $u$ and $v$ in the lower (\cref{fig:rules}). Each diagonal carries a string, with one copy held at each end. The equality tests of the two diagonals multiply to the crossing $[x=v][y=u]$. Merging the rows separates $(x,y)$ from $(u,v)$; merging the columns separates $(x,u)$ from $(y,v)$. Either way, every bit of the crossing must pass the cut.
+We shorten them by a recursion on cliques. Following Williams's algorithm for $2$-CSP~\cite{Wil05}, group the vertices of the network into $q$ nodes, with $q$ about $s^{1/3}$ and names of $h_*=\log q$ bits. Each pair of nodes now shares a string, the bits of the edges between them, and following Anthropic we call such a system of nodes a clique. The value $Z(G)$ becomes a sum over these strings of a product of one table entry per node. Read the first half of each name as a row and the second half as a column of a square grid. Merging the nodes of each row leaves $2^{h_*/2}$ nodes whose names have $h_*/2$ bits, and so does merging the columns. The table of a merged node sums over the strings inside its row or column.
 
-Over a ring, the crossing comes apart. For single bits $x,y,u,v$, the one-bit identity reads
+In a row merge, pairs inside a row vanish into the merged node, and pairs inside a column become pairs of merged nodes, with their strings unchanged. Pairs whose endpoints differ in both row and column cause the difficulty. Two rows and two columns determine a rectangle with corners $x$ and $y$ in the upper row and $u$ and $v$ in the lower (\cref{fig:grid}). Let each node keep its own copy of every string it shares, so that each pair of nodes tests its two copies for equality. On a rectangle, writing $x,y,u,v$ also for the copies held at the corners, the tests of the two diagonals multiply to the crossing $[x=v][y=u]$. Merging the rows cuts the rectangle between $(x,y)$ and $(u,v)$; merging the columns cuts it between $(x,u)$ and $(y,v)$. Either way, both diagonals cross the cut, and for strings of $\lambda$ bits the cut carries all $2\lambda$ of them. A merge may use either cut, and the cheaper of two costs is at most half their sum. So a decomposition of the crossing must keep its total over both cuts small, and for the crossing itself that total is $4\lambda$.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=0.5cm,y=0.5cm,
+  pt/.style={circle,fill=gray,inner sep=0pt,minimum size=2.6pt},
+  cpt/.style={circle,fill,inner sep=0pt,minimum size=4pt}]
+\begin{scope}
+\foreach \i in {0,...,3} \fill[gray!15,rounded corners=3pt] (-0.35,-\i-0.3) rectangle (3.35,-\i+0.3);
+\foreach \i in {0,...,3} \foreach \j in {0,...,3} \node[pt] at (\j,-\i) {};
+\draw[thick] (1,0)--(3,-2); \draw[thick] (3,0)--(1,-2);
+\foreach \p/\c/\a in {x/{(1,0)}/above left,y/{(3,0)}/above right,u/{(1,-2)}/below left,v/{(3,-2)}/below right} \node[cpt,label={[inner sep=0.5pt,font=\small]\a:$\p$}] at \c {};
+\draw[dashed] (-0.6,-0.5)--(3.6,-0.5) node[right,font=\footnotesize] {row cut};
+\node at (1.5,-4.2) {(a)};
+\end{scope}
+\begin{scope}[xshift=4.2cm]
+\foreach \j in {0,...,3} \fill[gray!15,rounded corners=3pt] (\j-0.3,0.35) rectangle (\j+0.3,-3.35);
+\foreach \i in {0,...,3} \foreach \j in {0,...,3} \node[pt] at (\j,-\i) {};
+\draw[thick] (1,0)--(3,-2); \draw[thick] (3,0)--(1,-2);
+\foreach \p/\c/\a in {x/{(1,0)}/above left,y/{(3,0)}/above right,u/{(1,-2)}/below left,v/{(3,-2)}/below right} \node[cpt,label={[inner sep=0.5pt,font=\small]\a:$\p$}] at \c {};
+\draw[dashed] (1.5,-3.6)--(1.5,0.6) node[above,font=\footnotesize] {column cut};
+\node at (1.5,-4.2) {(b)};
+\end{scope}
+\begin{scope}[xshift=8.3cm,yshift=-0.3cm]
+\foreach \dx/\kind in {0/0,4.6/1,9.2/2}{
+\begin{scope}[xshift=\dx*0.5cm]
+\draw[gray!40] (0,0)--(2,0)--(2,-2)--(0,-2)--cycle;
+\ifnum\kind=0 \draw[thick] (0,0)--(2,-2); \draw[thick] (2,0)--(0,-2);
+\else\ifnum\kind=1 \draw[thick] (0,0)--(0,-2); \draw[thick] (2,0)--(2,-2);
+\else \draw[thick] (0,0)--(2,0); \draw[thick] (0,-2)--(2,-2);
+\fi\fi
+\foreach \p/\c/\a in {x/{(0,0)}/above,y/{(2,0)}/above,u/{(0,-2)}/below,v/{(2,-2)}/below} \node[cpt,label={[inner sep=0.5pt,font=\scriptsize]\a:$\p$}] at \c {};
+\end{scope}}
+\node at (3.3,-1) {$=$};
+\node at (7.9,-1) {$-$};
+\node at (6.6,-3.6) {(c)};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) A row merge turns each row (shaded) into one node, and both diagonals of the rectangle $x,y,u,v$ cross the row cut. (b) A column merge turns each column into one node, and both diagonals cross the column cut. (c) The one-bit identity~\eqref{eq:onebit}: the crossing equals the vertical term $[x=u][y=v]$, which is free at the column cut, minus the horizontal term $\varepsilon(x,y)\,\varepsilon(u,v)$, which is free at the row cut.}
+\label{fig:grid}
+\end{figure}
+
+Signs make the crossing cheaper. Over the integers, the crossing of single bits $x,y,u,v$ splits into two terms,
 \begin{equation}\label{eq:onebit}
 [x=v][y=u]=[x=u][y=v]-\varepsilon(x,y)\,\varepsilon(u,v),
 \end{equation}
-where $\varepsilon(0,1)=1$, $\varepsilon(1,0)=-1$ and $\varepsilon$ vanishes on equal bits. At $(x,y,u,v)=(0,1,0,1)$ both diagonals disagree, and the right side is $1-1=0$: the two terms cancel on this inconsistent assignment. The first term is a function of $(x,u)$ times a function of $(y,v)$, so no bit crosses the column cut, and in the second term no bit crosses the row cut. This use of subtraction matters: polynomially many pieces combined by OR and AND cannot achieve the same saving (\cref{prop:boolean}). For longer strings, multiplying~\eqref{eq:onebit} over the coordinates gives terms that are just as cheap, but naming one of them costs a bit per coordinate, as much as the strings themselves. Anthropic found polynomially many pieces built from operators on polynomials~\cite[Appendix~B]{Ant26}. We construct ours from walks on the cube.
+where $\varepsilon(0,1)=1$, $\varepsilon(1,0)=-1$ and $\varepsilon$ vanishes on equal bits. The first term compares $x$ with $u$ and $y$ with $v$; it is a function of the left column times a function of the right one, so it is free at the column cut. The second is a product over the two rows and is free at the row cut. So each term needs two bits at one cut and none at the other, half the cost of the crossing. The saving comes from cancellation. At $(x,y,u,v)=(0,1,0,1)$ both diagonals disagree, both terms equal $1$, and the crossing is their difference $1-1=0$. OR and AND cannot cancel, and \cref{prop:boolean} shows that pieces combined by them save nothing.
 
-The pieces replace the two labels of a crossing by one message. To measure the saving, we use weights that control squared code lengths. A label is a pair of multisets of requests, with type $i$ weighing $i+1$. A string of $r$ bits becomes a label with one request of each type below $r$, of weight $r(r+1)/2$, while a label of weight at most $W$ has an $O(\sqrt W)$-bit code. Let the diagonal labels have weights $a,b$, and put $H=a+b$. We write the crossing as a sum of pieces $\Pi_k$, for even grades $|k|\le2H$; their factorizations use messages of weight at most
+Applied coordinatewise to strings of $\lambda$ bits, the identity gives $2^\lambda$ terms, each passing $2\lambda$ bits through the two cuts together, and naming a term costs $\lambda$ more. We need few pieces that cancel in the same way and still trade one cut against the other. Anthropic found polynomially many, built from operators on polynomials~\cite[Appendix~B]{Ant26}. Ours come from walks on the cube.
+
+Each of our pieces sends one message across the cut. To define messages, we write the string of a pair as a label, a pair of multisets of requests, one for each direction. Each bit position contributes one request, to the first or the second multiset according to the bit, and the request for position $r$ has type $r-1$ and weight $r$. A message is again a multiset of requests in each direction, and it forgets which corner sent each request. The two diagonal strings can then travel as one message, and requests can also travel along the sides of the rectangle, which the crossing leaves free. So we take a signed sum over all routings, the ways of sending every request to a corner that receives it. Along a side a request takes a step, at least as long as the difference of its two types, and the signs make the routings that use the sides cancel (\cref{lem:atone}). Along a diagonal a request survives only if it joins equal types (\cref{lem:test}). The grade of a routing is its length along the vertical sides minus its length along the horizontal sides.
+
+The grade decides how a piece divides its cost between the two cuts, and we measure that cost by weight. A string of $\lambda$ bits weighs $1+2+\dots+\lambda=\lambda(\lambda+1)/2$, about the square of its length. A label of weight $W$ has a code of $O(\sqrt W)$ bits, because it is a pair of integer partitions and $W$ has only $\exp(O(\sqrt W))$ partitions (\cref{sec:labelcodes}). Let the diagonal labels have weights $a$ and $b$, and put $H=a+b$. The piece $\Pi_k$, the signed count of the routings of grade $k$, is nonzero only for even $|k|\le2H$, and it factors through messages of weight at most
 \[
 H+k/2\quad\text{across rows},\qquad H-k/2\quad\text{across columns}
 \]
-(\cref{cor:cuts}). Splitting the grade between the two factors adds $O(\log(H+2))$ index bits; the merge records the split alongside the grade, so the new label holds only the message. Each message is one label. At grade $0$ it weighs at most $a+b$, like the two labels together, but fills one field instead of two. Other grades move weight between the cuts, but the budgets always add to $2H$, just as the two original labels would weigh $H$ at each cut.
+(\cref{cor:cuts}). The row bound holds because a heavy message needs long steps, which raise the grade. The column bound follows by symmetry, since transposing the rectangle negates the grade.
 
-The pieces come from a signed sum over routings, weighted by powers of a formal variable $z$. A shared message does not record which diagonal sent a request, so when requests are matched across the cut, corners are also joined along the sides. An identity for walks on the cube keeps the diagonal equality tests exact, while every routing that uses a side contains a factor that vanishes at $z=1$. The coefficients of the resulting Laurent polynomial are the pieces. For the row cut, a step to a heavy intermediate type costs a high power of $z$, which bounds the message weight in terms of the grade; transposition exchanges the cuts and reverses the grade (\cref{sec:pieces}).
+Weight itself is conserved. The crossing sends weight $H$ across each cut, and the two budgets of every piece add up to the same $2H$. What changes is the number of codes. A piece sends one message where the crossing sends two labels, and many short codes cost more than one long one of the same total weight, since by Cauchy--Schwarz $N$ codes of total weight $W$ take up to about $\sqrt{NW}$ bits. Halving the number of codes at the same weight saves a factor of $\sqrt2$.
 
-We compare the two merges by the potential
-\[
-\Phi=(q-1)^2\sum_{\{u,v\}}a_{uv}
-\]
-of the pair budgets $a_{uv}$. For each choice of pieces, merge all rows or all columns and pack what each pair of new nodes shares into one label. Packing scales the total weight budget by a factor $L$, the number of fields plus one for padding. Two rows share the labels of their $\sqrt q$ vertical pairs and one message per rectangle, so $L=q/2+O(\sqrt q)$, compared with $q+1$ without pieces. A pair within one row or column is carried by only one merge, and a rectangle's budgets add to $2H$ across both. Together these give $\Phi_\row+\Phi_\col\le\Phi$ (\cref{lem:energy}).
+A potential collects these savings across the whole clique. It is $\Phi=(q-1)^2\sum_{\{u,v\}}a_{uv}$, where $a_{uv}$ is the weight budget of the pair $\{u,v\}$. By Cauchy--Schwarz over the roughly $q^2/2$ pairs, $\sqrt\Phi$ bounds the total length of all the codes, up to a constant factor. For each choice of pieces, merge all rows or all columns, and pack what each pair of new nodes shares into one label. Packing interleaves the types of the items as residues modulo their number, which multiplies weights by about that number. Two rows share the labels of their $\sqrt q$ vertical pairs and one message for each rectangle, about $q/2$ items; without pieces they would share about $q$. A pair inside one row or column survives only one of the two merges, and a rectangle's budgets add to $2H$ across both. Together these give $\Phi_\row+\Phi_\col\le\Phi$ (\cref{lem:energy}). One of the two merges halves the potential.
 
-Initially $\Phi=O(s^2)$ and the name length is $h=h_*=\Theta(\log s)$ (\cref{lem:top}). Choosing the cheaper merge at every stage halves the potential as it halves $h$, so $\Phi/h$ never increases. The accounting must be exact: losing a constant factor at each of the $\log\log s$ merges would cost a power of $\log s$. At $h=1$, the two remaining nodes share a label of weight $O(s^2/\log s)$, with a code of $O(s/\sqrt{\log s})$ bits.
+The recursion starts with $\Phi=O(s^2)$ and name length $h_*=\Theta(\log s)$ (\cref{lem:top}). The cheaper merge halves both, so $\Phi/h$ never grows, and $\sqrt\Phi$ shrinks by $\sqrt2$ at every merge. After $\log h_*$ merges two nodes remain. They share one label, of weight $O(s^2/\log s)$, and its code has $O(s/\sqrt{\log s})$ bits. So the saving of $\sqrt{\log s}$ is a factor $\sqrt2$ at each of the $\log\log s$ merges. With so many merges, a constant-factor loss at each would cost a power of $\log s$, so every halving must be exact, and the weight budgets make it so.
 
-\begin{figure}[!htbp]
-\centering
-\begin{tikzpicture}[x=1cm,y=0.6cm,
-  nd/.style={rectangle,rounded corners=2pt,draw,inner sep=2.5pt,font=\small},
-  lf/.style={rectangle,fill=black!70,minimum size=5pt,inner sep=0pt},
-  ann/.style={font=\footnotesize,text=black!70}]
-\node[nd] (a) at (0,0) {pieces at $h=h_*$};
-\node[nd] (b) at (1,-1.2) {pieces at $h=h_*/2$};
-\node (c) at (2,-2.2) {$\vdots$};
-\node[nd] (d) at (3,-3.4) {pieces at $h=2$};
-\node[nd] (e) at (4.6,-4.6) {last label at $h=1$};
-\node[nd] (f) at (6.4,-3.4) {entry, rows of $h=2$};
-\node[nd] (g) at (7.4,-2.2) {entry, rows of $h=4$};
-\node (h) at (8.2,-1.2) {$\vdots$};
-\node[lf] (i) at (9,0) {};
-\node[right,font=\small] at (9.1,0) {leaf};
-\foreach \p/\q in {a/b,b/c,c/d,d/e,e/f,f/g,g/h,h/i} \draw[->] (\p)--(\q);
-\node[anchor=east,align=right,font=\small] at (1.0,-3.5) {clique values\\[-1pt]{\footnotesize\color{black!70}$o(F/\log h_*)$ per level}};
-\node[anchor=west,align=left,font=\small] at (8.2,-3.5) {table entries\\[-1pt]{\footnotesize\color{black!70}$O(F/2)+O(F/4)+\dots$}};
-\node[ann,below] at (e.south) {$O(F)$};
-\end{tikzpicture}
-\caption{A root-to-leaf path. The V shape tracks the lengths of clique names: they decrease through choices of pieces and increase through table entries. Every arrow goes deeper in the formula; a table entry never calls a clique value. With $F=s/\sqrt{h_*}$, the index lengths total $O(F)$, including any coefficient recursion at the end (\cref{lem:paths}).}
-\label{fig:path}
-\end{figure}
+None of these cliques is ever written down. As in Anthropic's algorithm~\cite[Algorithm~1]{Ant26}, the simulator recomputes the network and every table entry from its definition each time it is needed, and a merged entry is a sum over the old labels of one row or column. The space is then the total length of the indices held at once along one path of the formula. Such a path chooses pieces at every merge on the way down, sums over the last label at the bottom, and climbs back through one table entry per name length. Put $F=s/\sqrt{h_*}$, which is $\Theta(s/\sqrt{\log s})$. An entry sums only over the labels in one row or column of its parent, so the entries at name lengths $h=2,4,8,\dots$ have indices of $O(F/2)$, $O(F/4)$, $O(F/8)$, \dots\ bits; together they take $O(F)$, the same order as the last label, and the choices of pieces add only $o(F)$ (\cref{lem:paths}).
 
-The simulator never writes out the network or the clique tables. A merged table entry is evaluated from its definition each time it is needed, as in Anthropic's algorithm~\cite[Algorithm~1]{Ant26}: it sums over the old labels of one row or column and evaluates the old entries one at a time. The potential controls label lengths; the remaining issue is how many indices the evaluator holds at once. A path chooses pieces through successive merges, reaches the last label, and then follows at most one table entry per name length, never returning to a clique value (\cref{fig:path}). The bounds on the table-entry indices form a summable geometric series, and the remaining indices fit in the same $O(s/\sqrt{\log s})$ budget (\cref{lem:paths}).
-
-\Cref{sec:networks} reduces the simulation to counting. \Cref{sec:formulas,sec:labels,sec:pieces,sec:halving} prove the counting theorem from scratch, using ideas from~\cite{Ant26} but none of its results. \Cref{sec:consequences,sec:discussion} give the counting-class consequences and the limits of the method.
+\Cref{sec:networks} reduces the simulation to counting. \Cref{sec:formulas,sec:labels,sec:pieces,sec:halving} give a self-contained proof of the counting theorem, using ideas from~\cite{Ant26}. The proof rests on the evaluation of formulas (\cref{lem:formula}), the two factorizations of a piece (\cref{cor:cuts}), the halving of the potential (\cref{lem:energy,lem:merge}) and the bound on paths (\cref{lem:paths}). \Cref{sec:consequences,sec:discussion} give the counting-class consequences and the limits of the method.
 
 \subsection{Contributions and related work}
 
 The building blocks come from classical complexity theory and from the recent refutations of the Exponential Time Hypothesis by OpenAI~\cite{Ope26} and, independently, by Anthropic~\cite{Ant26}. The tape blocking is that of Hopcroft, Paul and Valiant~\cite{HPV77}. From Anthropic we take the grid of nodes, the choice of a row or column merge for each term, and the expansion of each crossing into signed pieces graded by an integer. We arrived independently at the halving of node names and the invariant of \cref{sec:halving}; Zhuang's manuscript~\cite{Zhu26} develops related ideas, including a quadratic potential and pieces built from the one-bit identity~\eqref{eq:onebit}.
 
-Our contributions are the application to nondeterministic time, a more elementary algebra for the crossing pieces and a self-contained proof of the counting bound the simulation needs. We obtain logspace-accessible networks of size $O(t)$ from blocked computations (\cref{sec:networks}) and construct new crossing pieces from the cube-walk identity of \cref{lem:test}. Their two factorizations follow from elementary inequalities for the cube distance and from transposition, with message-weight budgets summing to exactly twice the weight of the crossing. The simulation uses explicit multiset codes, a deterministic construction of the first clique, and direct evaluation of integer bits. These ingredients let us carry out the recursion in small space from local access to the network.
+The application to nondeterministic time is new. Blocked computations give networks of size $O(t)$ with logspace access (\cref{sec:networks}). Anthropic's recursion keeps the two diagonals of every crossing at equal length. Ours produces crossings of every shape, because the budgets of the pairs differ and change from merge to merge, and we build pieces for all of them from the walks of \cref{lem:test}. Their budgets add up to twice the weight of the crossing, the factor that \cref{sec:discussion} shows is necessary. OpenAI's algorithm runs in polynomial space, since each of its recursive calls keeps interpolation data of polynomially many bits~\cite[App.~D.4.7]{Ope26}. We prove the counting bound from scratch, in a form that runs in small space: labels of weight $W$ get codes of $O(\sqrt W)$ bits, the first clique is built deterministically, and each bit of the count is computed directly over the integers.
 
 Rain Yang found a similar result while working with Toniann Pitassi on extending Williams's low-space simulation~\cite{Wil25} to nondeterministic time. Using ideas from OpenAI's refutation and the assistance of Claude Opus~5.5, Yang obtained a proof that $\NTIME[T]$ is contained in $\SPACE\bigl[T(\log\log T)^2/\sqrt{\log T}\,\bigr]$. Sam McGuire independently found the bound $t/\sqrt{\log t}$ of \cref{thm:main} (personal communication); for time-constructible $t\ge n$, his note~\cite{McG26a} simulates nondeterministic and bounded-error probabilistic time $t$ in deterministic time $2^{O(t/\sqrt{\log t})}$.
 
 \subsection{Formal verification}\label{sec:lean}
 
-The proof in this paper is formally verified in Lean~4~\cite{dMU21}, using Mathlib~\cite{Mat20}, CSLib~\cite{CSL} and Complexitylib~\cite{Cplx}. The development is available at \url{https://github.com/SeniorMars/ntime.dspace}. It proves \cref{thm:main,thm:counting-classes} for every $t(n)\ge n$, together with \cref{cor:sep,cor:3sat}, using Complexitylib's definitions of machines and classes and only Lean's standard axioms. The classes $\ParTIME$, $\ModTIME$ and $\CeqTIME$, which Complexitylib lacks, are defined in the development as in \cref{sec:consequences}. The development follows the paper section by section, except that the halting test and the counts of computations of \cref{lem:block} are taken as accept counts of modified machines. \Cref{prop:boolean,prop:barrier} and \cref{rem:relativize}, for the oracle used there, are verified as well, and so are the implications of \cref{sec:discussion}. Machines and resources are those of CSLib and Complexitylib: multitape Turing machines whose binary input sits on a read-only tape, with space counted as the number of work-tape cells visited.
+The proof in this paper is formally verified in Lean~4~\cite{dMU21}, with Mathlib~\cite{Mat20}, CSLib~\cite{CSL} and CSLib Frontier~\cite{CSF}; the development is at \url{https://github.com/SeniorMars/ntime.dspace} and follows the paper section by section. It proves \cref{thm:main,thm:counting-classes} for every $t(n)\ge n$, \cref{cor:sep,cor:3sat}, \cref{prop:boolean,prop:barrier}, \cref{rem:relativize} and the implications of \cref{sec:discussion}, with only Lean's standard axioms. The machines are the multitape Turing machines of CSLib and CSLib Frontier, whose binary input sits on a read-only tape and whose space is the number of work-tape cells visited.
 
-Comparator~\cite{Cmp} confirms that the proved statements of \cref{thm:main}, \cref{cor:sep}~(i)--(iii) and the bounds for $\PPTIME$ and $\BPTIME$ match statements written against Complexitylib alone, and that their proofs use only the standard axioms.
+Comparator~\cite{Cmp} confirms that the proved statements of \cref{thm:main}, \cref{cor:sep}~(i)--(iii) and the bounds for $\PPTIME$ and $\BPTIME$ are exactly statements written against CSLib Frontier alone, and that their proofs use only the standard axioms.
 
 \section{Networks and nondeterministic time}\label{sec:networks}
 
 \subsection{Networks}\label{sec:prelims}
 
-We use multitape Turing machines with a read-only input tape and $k$ work tapes, and we measure space by the number of work cells visited; the classes $\TIME$, $\SPACE$, $\NTIME$ and $\NSPACE$ are the usual ones~\cite{AB09}. A nondeterministic machine decides a language if all its computations halt and an input belongs to the language exactly when some computation on it accepts. At the cost of a constant factor in time, we may assume that a nondeterministic machine has at most two applicable transitions in each configuration and stays halted once it halts: a choice among more transitions becomes a binary tree of choices with one leaf per transition, which preserves the numbers of accepting and rejecting computations. A choice string $w\in\{0,1\}^T$ then determines a computation of length at most $T$, the bit $w_j$ selecting the transition at step $j$ whenever there are two. A function $S$ is space-constructible if $S(n)$ can be computed from $1^n$ in space $O(S(n))$. Logarithms are to base $2$, and $[\mathcal P]$ is $1$ if $\mathcal P$ holds and $0$ otherwise.
+We use multitape Turing machines with a read-only input tape and $k$ work tapes, and we measure space by the number of work cells visited; the classes $\TIME$, $\SPACE$, $\NTIME$ and $\NSPACE$ are the usual ones~\cite{AB09}. Following Arora and Barak, a nondeterministic machine has two transition functions, which may agree, and applies one of them at each step until it halts; any nondeterministic machine takes this form with a constant-factor slowdown. A computation is the sequence of choices up to the halting step, so a step at which the two functions agree gives two computations. The machine decides a language if all its computations halt and an input belongs to the language exactly when some computation on it accepts.
 
-We count accepting computations as solutions of sparse constraint systems, written as networks. A \emph{network} is a finite graph $G$, possibly with parallel edges but without loops, with a function $f_v\colon\{0,1\}^{\delta(v)}\to\Z$ at every vertex $v$; here $\delta(v)$, the ports of $v$, is the ordered list of edges at $v$. The value of $G$ is
+A choice string $w\in\{0,1\}^T$ fixes a computation of length at most $T$. Bit $w_j$ picks the transition function at step $j$, and bits after the machine halts are ignored. A function $S$ is space-constructible if $S(n)$ can be computed from $1^n$ in space $O(S(n))$. Logarithms are to base $2$, and $[\mathcal P]$ is $1$ if $\mathcal P$ holds and $0$ otherwise.
+
+We count accepting computations as solutions of sparse constraint systems, written as networks. A network is a finite graph $G$, possibly with parallel edges but without loops, with a function $f_v\colon\{0,1\}^{\delta(v)}\to\Z$ at every vertex $v$; here $\delta(v)$, the ports of $v$, is the ordered list of edges at $v$. The value of $G$ is
 \[
 Z(G)=\sum_{x\in\{0,1\}^{E(G)}}\ \prod_{v\in V(G)}f_v(x|_{\delta(v)}).
 \]
@@ -203,7 +222,7 @@ The edges are Boolean variables, and the vertices are constraints on the variabl
 
 Every constraint system in which each variable occurs in one or two constraints is a network with the same value. A variable in two constraints becomes an edge between them, and a variable in one becomes an edge to a new vertex whose function is~$1$. A variable in no constraint can be removed, at the price of a factor $2$ in the count.
 
-The networks that come from a computation have $O(t)$ edges, far too many to write down in sublinear space. So the algorithm only asks local questions about them.
+A computation gives a network with $O(t)$ edges, too many to store in sublinear space, so the algorithm asks only local questions about it.
 
 \begin{definition}\label{def:access}
 A family of networks has \emph{logspace access at size $s$} if, with constants uniform across the family:
@@ -213,7 +232,7 @@ A family of networks has \emph{logspace access at size $s$} if, with constants u
 \end{enumerate}
 \end{definition}
 
-This is an implicit representation with logspace decoding, related to the succinct representations studied by Galperin and Wigderson~\cite{GW83} and Wagner~\cite{Wag86}. Both an argument $x|_{\delta(v)}$ of a vertex function and its value take $O(\log s)$ bits, so they fit in the workspace. And since $G$ has $O(s)$ edges and $s^{O(1)}$ vertices with polynomially bounded values, $0\le Z(G)<2^{s^{O(1)}}$.
+Logspace access is an implicit representation, related to the succinct representations of Galperin and Wigderson~\cite{GW83} and Wagner~\cite{Wag86}. Both an argument $x|_{\delta(v)}$ of a vertex function and its value take $O(\log s)$ bits, so they fit in the workspace. And since $G$ has $O(s)$ edges and $s^{O(1)}$ vertices with polynomially bounded values, $0\le Z(G)<2^{s^{O(1)}}$.
 
 \subsection{Blocked computations as networks}
 
@@ -221,9 +240,9 @@ Once the heads' movements between blocks are fixed, the blocking of Hopcroft, Pa
 \[
 \beta=\lceil\log t\rceil,\qquad J=\lceil t/\beta\rceil,\qquad\bar t=J\beta,
 \]
-so that $t\le\bar t<2t$. Cut the first $\bar t$ steps into $J$ intervals of $\beta$ steps, and every tape into blocks of $\beta$ cells. A head schedule $\pi\in\{-1,0,1\}^{(k+1)\times J}$ records, for every head and every interval, whether the head ends the interval one block to the left of where it started, in the same block, or one block to the right. It has $O(t/\log t)$ bits, and every choice string follows exactly one schedule. The schedule plays the part of the computation graph of a block-respecting machine in the simulations of Hopcroft, Paul and Valiant and of Williams, who likewise enumerate its short encodings~\cite{HPV77,Wil25}.
+so that $t\le\bar t<2t$. Cut the first $\bar t$ steps into $J$ intervals of $\beta$ steps, and every tape into blocks of $\beta$ cells. A head schedule $\pi\in\{-1,0,1\}^{(k+1)\times J}$ records whether each head ends each interval one block left of where it started, in the same block, or one block right. It has $O(t/\log t)$ bits, and every choice string follows exactly one schedule. The schedule plays the part of the computation graph of a block-respecting machine in the simulations of Hopcroft, Paul and Valiant and of Williams, who likewise enumerate its short encodings~\cite{HPV77,Wil25}.
 
-Besides acceptance, we will need to test whether any computation is still running at step $\bar t$. This lets the simulator find a sufficient clock without computing $t(n)$. We will also distinguish choice strings from computations, since the counting classes of \cref{sec:consequences} use both.
+Besides acceptance, the simulator tests whether any computation is still running at step $\bar t$, which lets it find a sufficient clock without computing $t(n)$. The counting classes of \cref{sec:consequences} count computations as well as choice strings, so we track both.
 
 \begin{lemma}\label{lem:block}
 For every input $x$, every $t\ge\max(|x|,4)$, every schedule $\pi$ and every condition $\kappa\in\{\acc,\run\}$ there is a network $G=G^\kappa_{x,t,\pi}$ with the following properties, with constants depending only on $\mathcal M$.
@@ -231,24 +250,22 @@ For every input $x$, every $t\ge\max(|x|,4)$, every schedule $\pi$ and every con
 \item $G$ has $O(t)$ edges and vertices, degree $O(\log t)$, and function values in $\{0,\dots,2^\beta\}$.
 \item Given $x,t,\kappa,\pi$, the vertices, edges, incidences and port orders of $G$, and the value of any function at any argument, can be computed in space $O(\log t)$ and polynomial time.
 \item $Z(G)$ is the number of choice strings $w\in\{0,1\}^{\bar t}$ whose computation follows $\pi$ and, at step $\bar t$, has halted and accepted (if $\kappa=\acc$) or is still running (if $\kappa=\run$). In particular $\sum_\pi Z(G^\kappa_{x,t,\pi})\le 2^{\bar t}$.
-\item There are also networks $\tilde G=\tilde G^\kappa_{x,t,\pi}$ satisfying (a) and (b) such that $Z(\tilde G)$ is the number of computations, rather than of choice strings, that follow $\pi$ and satisfy $\kappa$ at step $\bar t$.
+\item There are also networks $\tilde G=\tilde G^\kappa_{x,t,\pi}$ satisfying (a) and (b) such that $Z(\tilde G)$ is the number of computations that follow $\pi$ and satisfy $\kappa$ at step $\bar t$.
 \end{enumerate}
 \end{lemma}
-
-The main vertices of $G$ are the $J$ intervals. The function at interval $j$ counts the local choice strings in $\{0,1\}^\beta$ that turn the tape contents and control data it reads into those it writes, so its values can reach $2^\beta$. A block visited by intervals $j_1<j_2<j_3$ gives a chain of edges, from $j_1$ to $j_2$ and from $j_2$ to $j_3$, rather than a vertex of high degree.
 
 \begin{proof}[Proof of \cref{lem:block}]
 In $\beta$ steps a head moves by at most $\beta$ cells. On each tape it therefore stays within the window of at most three consecutive blocks centered on the block it occupies at the start of the interval, and the schedule $\pi$ determines this window for every interval.
 
 The entering data of an interval consist of the machine state, the offsets of all $k+1$ heads within their starting blocks, and the contents of the window of each work head at the start of the interval. The leaving data consist of the state, the head offsets within the ending blocks prescribed by $\pi$, and the contents of the same work-tape windows at the end of the interval. Both take $O(\beta)$ bits.
 
-For entering data $\eta$ and leaving data $\eta'$ of interval $j$, let $\tilde f_j(\eta,\eta')$ be the number of local choice strings $u\in\{0,1\}^\beta$ for which running $\mathcal M$ for $\beta$ steps from $\eta$ with choices $u$ produces $\eta'$ and moves every head into the block prescribed by $\pi$; in the last interval $j=J$ we also require the configuration at step $\bar t$ to satisfy $\kappa$. Then $0\le\tilde f_j(\eta,\eta')\le2^\beta$. Given $\eta$ and $\eta'$, one computes $\tilde f_j(\eta,\eta')$ in space $O(\log t)$ and polynomial time by replaying $\beta$ steps on $O(\beta)$ work cells for each $u\in\{0,1\}^\beta$, reading the input tape at the positions determined by $\pi$.
+For entering data $e$ and leaving data $e'$ of interval $j$, let $\tilde f_j(e,e')$ be the number of local choice strings $z\in\{0,1\}^\beta$ for which running $\mathcal M$ for $\beta$ steps from $e$ with choices $z$ produces $e'$ and moves every head into the block prescribed by $\pi$; in the last interval $j=J$ we also require the configuration at step $\bar t$ to satisfy $\kappa$. Then $0\le\tilde f_j(e,e')\le2^\beta$. Given $e$ and $e'$, one computes $\tilde f_j(e,e')$ in space $O(\log t)$ and polynomial time by replaying $\beta$ steps on $O(\beta)$ work cells for each $z\in\{0,1\}^\beta$, reading the input tape at the positions determined by $\pi$.
 
-Take a Boolean variable for each bit of the leaving data of each interval $j\in[J]$. The entering control data (state and head offsets) of interval $j$ are the leaving control data of interval $j-1$, or the initial state and zero offsets when $j=1$. The entering contents of each block in interval $j$'s window are the leaving contents of that block from the last earlier interval whose window contained it, or the initial blank contents if there is none. So every variable occurs in the constraint $\tilde f_j$ of the interval that writes it and in at most one later constraint $\tilde f_{j'}$, that of the next interval whose window contains the block. Substituting the known initial constants into $\tilde f_1,\dots,\tilde f_J$ yields a constraint system with $O(J\beta)=O(t)$ variables, each in one or two constraints, and $J$ constraints of arity $O(\beta)$, which we convert to a network $G$ as in \cref{sec:prelims}. This proves~(a). Part~(b) holds because the interval that last wrote any entering block can be found by scanning $\pi$ backward with counters of $O(\log t)$ bits.
+Take a Boolean variable for each bit of the leaving data of each interval $j\in[J]$. The entering control data (state and head offsets) of interval $j$ are the leaving control data of interval $j-1$, or the initial state and zero offsets when $j=1$. The entering contents of each block in interval $j$'s window are the leaving contents of that block from the last earlier interval whose window contained it, or the initial blank contents if there is none. So every variable occurs in the constraint $\tilde f_j$ of the interval that writes it and in at most one later one, $\tilde f_{j'}$ for the next interval whose window contains the block. A block visited by many intervals thus gives a chain of edges from one interval to the next. Substituting the known initial constants into $\tilde f_1,\dots,\tilde f_J$ yields a constraint system with $O(J\beta)=O(t)$ variables, each in one or two constraints, and $J$ constraints of arity $O(\beta)$, which we convert to a network $G$ as in \cref{sec:prelims}. This proves~(a). Part~(b) holds because the interval that last wrote any entering block can be found by scanning $\pi$ backward with counters of $O(\log t)$ bits.
 
-For~(c), write each $\tilde f_j$ as a sum of indicators over $u_j\in\{0,1\}^\beta$. Each term of the expanded sum for $Z(G)$ specifies a full choice string $w=u_1\cdots u_J\in\{0,1\}^{\bar t}$ together with an assignment to all leaving-data variables. By induction on $j=1,\dots,J$, the product of the $J$ indicators for a given pair $(w,\text{assignment})$ is $1$ if the assignment equals the true leaving data of the computation of $w$ after each interval and that computation follows $\pi$ and satisfies $\kappa$, and $0$ otherwise. Summing over the assignments and the choice strings gives~(c), and the last claim holds because every choice string follows exactly one schedule.
+For~(c), write each $\tilde f_j$ as a sum of indicators over $z_j\in\{0,1\}^\beta$. Each term of the expanded sum for $Z(G)$ specifies a full choice string $w=z_1\cdots z_J\in\{0,1\}^{\bar t}$ together with an assignment to all leaving-data variables. By induction on $j=1,\dots,J$, the product of the $J$ indicators for such a term is $1$ if the computation of $w$ follows $\pi$, satisfies $\kappa$ and has the assigned leaving data after each interval, and $0$ otherwise. Summing over the assignments and the choice strings gives~(c), and the last claim holds because every choice string follows exactly one schedule.
 
-For~(d), modify $\tilde f_j$ so that it counts only local choice strings $u\in\{0,1\}^\beta$ whose bit is $0$ at every step where at most one transition applies, in particular at every step after the machine has halted. Computations correspond bijectively to such choice strings, which gives the networks $\tilde G^\kappa_{x,t,\pi}$.
+For~(d), modify $\tilde f_j$ so that it counts only local choice strings $z\in\{0,1\}^\beta$ whose bit is $0$ at every step after the machine has halted. Each computation corresponds to exactly one such string, its choices padded with zeros, which gives the networks $\tilde G^\kappa_{x,t,\pi}$.
 \end{proof}
 
 \subsection{From counting to simulation}
@@ -259,18 +276,18 @@ The blocking lemma leaves a counting problem with local access. A machine comput
 Let a family of networks have logspace access at size $s$. Given $s$ and the description of a network $G$ in the family, $Z(G)$ can be computed in space $O(s/\sqrt{\log s})$ and time $2^{O(s/\sqrt{\log s})}$. The constants depend only on the family.
 \end{theorem}
 
-Given an algorithm for the bits of each network value, the simulator can enumerate schedules and test acceptance. This step adds $O(t/\log t)$ space for the schedule, independently of how the values are computed. We state it for a general counting bound $D(s)$ so that this overhead remains explicit.
+Enumerating the schedules costs $O(t/\log t)$ space, whatever the counting algorithm. We state the reduction for a general counting bound $D(s)$ so that this overhead stays visible.
 
 \begin{theorem}\label{thm:transfer}
 Let $D(s)\ge\log s$ be nondecreasing with $D(2s)=O(D(s))$. Suppose that the conclusion of \cref{thm:counting} holds with space $O(D(s))$ and time $2^{O(D(s))}$ for every family with logspace access at size $s$. Then for every $t(n)\ge n$, every language in $\NTIME[t]$ is decided by a deterministic machine in space $O(D(t)+t/\log t)$ and time $2^{O(D(t)+t/\log t)}$.
 \end{theorem}
 
 \begin{proof}
-Let $\mathcal M$ decide a language in $\NTIME[t]$ with running time at most $c_{\mathcal M}t(n)$. For a candidate clock $u\ge\max(|x|,4)$ and a condition $\kappa\in\{\acc,\run\}$, the networks $G^\kappa_{x,u,\pi}$ form a family with logspace access at size $s=c'_{\mathcal M}u$, for a constant $c'_{\mathcal M}$ depending only on $\mathcal M$ (\cref{lem:block}(a,b)). By \cref{lem:block}(c), and since all these values are nonnegative, some computation is accepting, respectively still running, at step $\bar u$ exactly when $Z(G^\kappa_{x,u,\pi})\ne0$ for some schedule $\pi$.
+Let $\mathcal M$ decide a language in $\NTIME[t]$ with running time at most $c_{\mathcal M}t(n)$. For a candidate clock $T\ge\max(|x|,4)$ and a condition $\kappa\in\{\acc,\run\}$, the networks $G^\kappa_{x,T,\pi}$ form a family with logspace access at size $s=c'_{\mathcal M}T$, for a constant $c'_{\mathcal M}$ depending only on $\mathcal M$ (\cref{lem:block}(a,b)). By \cref{lem:block}(c), and since all these values are nonnegative, some computation is accepting, respectively still running, at step $\bar T$ exactly when $Z(G^\kappa_{x,T,\pi})\ne0$ for some schedule $\pi$.
 
-The simulator tests this by going through the strings $\pi$ of $2(k+1)J=O(u/\log u)$ bits, two bits for each entry of a schedule, and skipping strings that encode no schedule. For each remaining string, it goes through the bit positions $0,\dots,2u-1$ of $Z(G^\kappa_{x,u,\pi})$. These positions suffice, because $Z(G^\kappa_{x,u,\pi})\le2^{\bar u}<2^{2u}$. The current string and position take $O(u/\log u)$ bits, and each bit of a network value is computed in space $O(D(c'_{\mathcal M}u))=O(D(u))$, reusing the space. The test takes time $2^{O(D(u)+u/\log u)}$.
+To test this, the simulator runs through the strings $\pi$ of $2(k+1)J=O(T/\log T)$ bits, two for each entry of a schedule, skipping those that encode none. For each it reads bits $0,\dots,2T-1$ of $Z(G^\kappa_{x,T,\pi})$, which suffice since $Z(G^\kappa_{x,T,\pi})\le2^{\bar T}<2^{2T}$. The string and position take $O(T/\log T)$ bits, and each bit of a network value takes space $O(D(c'_{\mathcal M}T))=O(D(T))$, reused from bit to bit, so the test runs in time $2^{O(D(T)+T/\log T)}$.
 
-Since $t(n)$ need not be constructible, the simulator uses the usual doubling. It tries the clocks $u=u_0,2u_0,4u_0,\dots$ in turn, starting from $u_0=\max(|x|,4)$ and reusing space, and at each clock it first tests whether some computation is still running at step $\bar u$. As soon as none is, every computation has halted within $\bar u$ steps, and the simulator accepts if and only if some computation accepts at step $\bar u$. Because $\mathcal M$ halts within $c_{\mathcal M}t(|x|)$ steps on all branches, the loop stops at a clock $u<2\max(c_{\mathcal M}t(|x|),u_0)$, and $D(2s)=O(D(s))$ gives the stated space and time bounds.
+Since $t(n)$ need not be constructible, the simulator uses the usual doubling. It tries the clocks $T=T_0,2T_0,4T_0,\dots$ in turn, starting from $T_0=\max(|x|,4)$ and reusing space, and at each clock it first tests whether some computation is still running at step $\bar T$. As soon as none is, every computation has halted within $\bar T$ steps, and the simulator accepts if and only if some computation accepts at step $\bar T$. Because $\mathcal M$ halts within $c_{\mathcal M}t(|x|)$ steps on all branches, the loop stops at a clock $T<2\max(c_{\mathcal M}t(|x|),T_0)$, and $D(2s)=O(D(s))$ gives the stated space and time bounds.
 \end{proof}
 
 \begin{proof}[Proof of \cref{thm:main}]
@@ -289,19 +306,17 @@ Let $S(n)\ge n$ be space-constructible. There is a language $\mathcal L_S\in\SPA
 
 \section{Bitwise evaluation of integer formulas}\label{sec:formulas}
 
-We now prove the counting theorem, starting with bitwise evaluation of implicit integer formulas. Their sums have exponential fan-in, like Valiant's exponential sums~\cite{Val79}. The evaluator needs space both to keep its place along one root-to-leaf path and to recover the node at that place. The following definition accounts for these separately: the $\ell$-cost measures the indices and arithmetic workspace along a path, and $S$-explicitness bounds the space needed to inspect a node from its address.
+To compute a bit of a sum, the evaluator can read a bit from each summand and keep a carry. This works even for sums with exponentially many terms, as in Valiant's exponential sums~\cite{Val79}. For a product of many factors it first forms a balanced tree of binary products. At a sum with $2^w$ children the evaluator keeps one $w$-bit index. At a product it can have $w$ binary multiplications open, each with its own bit position and carry. The evaluator also needs a way to recover the next operation from its address in the formula.
 
 \begin{definition}\label{def:formula}
-A \emph{formula} is a finite rooted tree in which every inner node is a sum node or a product node with an index length $w\ge0$; such a node has fan-in $2^w$, one child for each index in $\{0,1\}^w$, and its value is the sum, respectively the product, of the values of its children. Every leaf carries an integer. A node is named by its \emph{address}, the sequence of indices on the path from the root to it, each written in binary and preceded by its length in a self-delimiting code, so that indices of length $0$ are visible.
+A \emph{formula} is a finite rooted tree in which every inner node is a sum node or a product node with an index length $w\ge0$; such a node has fan-in $2^w$, one child for each index in $\{0,1\}^w$, and its value is the sum, respectively the product, of the values of its children. Each leaf is labeled by an integer, its value. A node is named by its \emph{address}, the sequence of indices on the path from the root to it, each written in binary and preceded by its length in a self-delimiting code, so that indices of length $0$ are visible.
 
 For $\ell\ge1$, charge each sum node of index length $w$ the amount $w+\ell$ and each product node of index length $w$ the amount $\ell(w+1)$; the \emph{$\ell$-cost} of a formula is the largest total charge of the inner nodes on a path from the root to a leaf.
 
 A formula given by an input is \emph{$S$-explicit} if a deterministic machine that always halts, reading the input and an address, computes in space $S$ the kind and index length of the node there and, at a leaf, its value in binary; this is a uniformity condition in the spirit of Ruzzo's direct connection language~\cite{Ruz81}.
 \end{definition}
 
-The explicit machine keeps no state between queries, so the evaluator can reuse its $S$ cells.
-
-Brute force is already a formula of this kind. For a network $G$ with $M$ edges, take a sum node of index length $M$, with one child for each edge assignment $x\in\{0,1\}^M$. Each child is a product node of index length $\lceil\log|V(G)|\rceil$, with the leaf $f_v(x|_{\delta(v)})$ at the index for vertex $v$ and the leaf $1$ at indices that name no vertex. This formula has value $Z(G)$. Its $\ell$-cost is $M+O(\ell\log s)$, and with logspace access it is $O(\log s)$-explicit.
+The charges match what the evaluator of \cref{lem:formula} keeps, with $\ell$ standing for the length of a bit position. A sum node keeps its index and a carry, and a product node, unfolded into $w$ levels of binary products, keeps a bit position and a carry at each level. The explicit machine starts every query afresh, so the evaluator can reuse its $S$ cells. Brute force is already a formula of this kind. For a network $G$ with $M$ edges, take a sum node of index length $M$, with one child for each edge assignment $x\in\{0,1\}^M$. Each child is a product node of index length $\lceil\log|V(G)|\rceil$, with the leaf $f_v(x|_{\delta(v)})$ at the index for vertex $v$ and the leaf $1$ at indices that name no vertex. This formula has value $Z(G)$. Its $\ell$-cost is $M+O(\ell\log s)$, and with logspace access it is $O(\log s)$-explicit.
 
 The evaluation computes bits, and values may be negative. Bit $j$ of an integer $V$ means bit $j$ of the least nonnegative residue of $V$ modulo $2^{j+1}$, so that a negative integer has its bits in two's complement.
 
@@ -310,41 +325,41 @@ Let $\ell\ge1$, and let a formula of $\ell$-cost $D$, with index lengths below $
 \end{proposition}
 
 \begin{proof}
-First replace every product node of index length $w$ by a balanced binary tree of depth $w$, whose left and right choices are the bits of the old index. For a binary string $\pi$ of length at most $w$, let $P_\pi$ be the product of the children whose index begins with $\pi$, so that $P_\pi=P_{\pi0}P_{\pi1}$ for $|\pi|<w$, and $P_\pi$ is the child $\pi$ for $|\pi|=w$. A product node of index length $w$ thus becomes $w$ levels of binary products, which its charge $\ell(w+1)$ pays for, and the strings $\pi$ become part of the address.
+First replace every product node of index length $w$ by a balanced binary tree of depth $w$, whose left and right choices are the bits of the old index. For a binary string $z$ of length at most $w$, let $P_z$ be the product of the children whose index begins with $z$, so that $P_z=P_{z0}P_{z1}$ for $|z|<w$, and $P_z$ is the child $z$ for $|z|=w$. A product node of index length $w$ thus becomes $w$ levels of binary products, which fit within its charge $\ell(w+1)$, and the strings $z$ become part of the address.
 
-For a node $u$, write $b_i(u)$ for bit $i$ of its value. The evaluator computes $b_j(u)$ recursively and depth first, by the schoolbook rules, as in Borodin's evaluation of shallow circuits in small space~\cite{Bor77}. At an inner node it scans the columns $i=0,1,\dots,j$, starting from the carry $\gamma_0=0$, and puts
+For a subformula $\varphi$, write $b_i(\varphi)$ for bit $i$ of its value. The evaluator computes $b_j(\varphi)$ depth first by the schoolbook rules, as Borodin evaluates shallow circuits in small space~\cite{Bor77}. At an inner node it scans the columns $i=0,1,\dots,j$, starting from the carry $\gamma_0=0$, and puts
 \[
-b_i(u)=(\gamma_i+A_i)\bmod2,\qquad\gamma_{i+1}=\Bigl\lfloor\frac{\gamma_i+A_i}2\Bigr\rfloor,
+b_i(\varphi)=(\gamma_i+A_i)\bmod2,\qquad\gamma_{i+1}=\Bigl\lfloor\frac{\gamma_i+A_i}2\Bigr\rfloor,
 \]
 where the column total is
 \[
-A_i=\sum_\theta b_i(\text{child }\theta)\quad\text{at a sum node},\qquad A_i=\sum_{\alpha=0}^{i}b_\alpha(P_{\pi0})\,b_{i-\alpha}(P_{\pi1})\quad\text{at a binary product}.
+A_i=\sum_\theta b_i(\text{child }\theta)\quad\text{at a sum node},\qquad A_i=\sum_{\alpha=0}^{i}b_\alpha(P_{z0})\,b_{i-\alpha}(P_{z1})\quad\text{at a binary product}.
 \]
-Each bit of a child comes from a recursive call, whose space is released afterward. At a leaf the evaluator asks the explicit machine for the value; a negative leaf $-m$ has the complements of the bits of $m-1$. These are the rules for adding and multiplying modulo $2^{j+1}$, so by induction the evaluator computes $b_j(u)$ correctly, for values of either sign.
+Each bit of a child comes from a recursive call, whose space is released afterward. At a leaf the evaluator asks the explicit machine for the value; a negative leaf $-m$ has the complements of the bits of $m-1$. These are the rules for adding and multiplying modulo $2^{j+1}$, so by induction the evaluator computes $b_j(\varphi)$ correctly, for values of either sign.
 
-At a sum node with $2^w$ children the carry stays at most $2^w$, and at a binary product it stays at most $j+1$. Since $j<2^\ell$, the frame of a sum node, holding $i$, the carry and the running total, takes $O(w+\ell)$ bits beyond its index, and the frame of a binary product node $O(\ell)$ bits. At any moment the stack holds one frame for each node on the path from the root to the current node, and the address holds the indices on the path, each with its length in $O(\ell)$ bits. Together they take $O(D)$ bits, and the explicit machine reuses its $S$ cells from call to call. The recursion has bounded depth, so the evaluator halts and never repeats a configuration. It has at most $n\,2^{O(B)}$ configurations, and $S\ge\log n$ gives the time bound.
+At a sum node with $2^w$ children the carry stays at most $2^w$, and at a binary product it stays at most $j+1$. Since $j<2^\ell$, a sum node's frame holds $i$, the carry and the running total in $O(w+\ell)$ bits beyond its index, and a binary product node's frame takes $O(\ell)$ bits. At any moment the stack holds one frame for each node on the path from the root to the current node, and the address holds the indices on the path, each with its length in $O(\ell)$ bits. Together they take $O(D)$ bits, and the explicit machine reuses its $S$ cells from call to call. The recursion has bounded depth, so the evaluator halts and never repeats a configuration. It has at most $n\,2^{O(B)}$ configurations, and $S\ge\log n$ gives the time bound.
 \end{proof}
 
 \section{Labels and cliques}\label{sec:labels}
 
-The evaluator's space bound depends on the lengths of its indices. To shorten them, we will group the network into cliques and repeatedly merge their nodes. Each merge must leave labels that can be used in the next merge, with budgets that control their code lengths. We define these labels, prove the coding bound and then build the first clique with potential $O(s^2)$.
+To shorten the evaluator's indices, we group the vertices of the network into the nodes of a clique and then merge nodes repeatedly. Every pair of nodes shares a label, and a weight budget for the pair bounds the length of its code. Here we define the labels, bound their codes and build the first clique, with potential $O(s^2)$.
 
-\subsection{Labels and their codes}
+\subsection{Labels and their codes}\label{sec:labelcodes}
 
-A label is what two nodes share: initially a string of bits, and after a merge the information shared by two rows or columns.
+A label records what two nodes send each other, as a multiset of requests in each direction. Initially it encodes a string of bits; after a merge it holds what two rows or columns share.
 
 A request has a type $i\in\N=\{0,1,2,\dots\}$ and the weight $i+1$. A multiset $\sigma$ of requests has a multiplicity $\mu_\sigma(i)\in\N$ for every type, almost all zero, and its weight is
 \[
 \wt\sigma=\sum_i\mu_\sigma(i)\,(i+1).
 \]
-A label is a pair $\lambda=(\sigma_1,\sigma_2)$ of multisets of requests, with weight $\wt\lambda=\wt\sigma_1+\wt\sigma_2$. Let $\Lambda(a)$ be the set of labels of weight exactly $a$, and $\Lambda_{\le}(a)$ the set of labels of weight at most $a$.
+A label is a pair $\lambda=(\sigma_1,\sigma_2)$ of multisets of requests, with weight $\wt\lambda=\wt\sigma_1+\wt\sigma_2$. Let $\Lambda(a)$ be the set of labels of weight exactly $a$, and $\Lambda_{\le}(a)$ the set of labels of weight at most $a$. A multiset of requests is an integer partition of its weight, with a request of type $i$ as a part of size $i+1$, so a label is a pair of partitions. There are $\exp(\Theta(\sqrt W))$ partitions of $W$~\cite{HR18}, and \cref{lem:codes} gives labels of weight $W$ codes of $O(\sqrt W)$ bits that can be read in small space.
 
-A string of $b$ bits becomes a label with one request of each type $0,\dots,b-1$ (\cref{sec:top}), of weight $b(b+1)/2$. Thus its weight grows quadratically in $b$, while its code stays $O(b)$ bits long.
+Encode a bit string $\theta$ of length $b$ by a label $\mathrm{enc}(\theta)=(\sigma_1,\sigma_2)$. For each position $\nu=1,\ldots,b$, put one request of type $\nu-1$ in $\sigma_1$ if $\theta_\nu=1$ and in $\sigma_2$ if $\theta_\nu=0$. Thus $101$ has first multiset $\{0,2\}$ and second multiset $\{1\}$, of weight $1+2+3=6$. In general the weight is $b(b+1)/2$, and the multiset containing each type records the corresponding bit.
 
-In a clique (\cref{sec:cliques}) a label sits on a pair of nodes $u<v$, compared by their names in lexicographic order. Then $\sigma_1$ holds the requests that $u$ sends to $v$, and $\sigma_2$ those that $v$ sends to $u$. Each endpoint sees the label as a pair $(\out,\inn)$ of the requests it sends and receives: $u$ sees $(\sigma_1,\sigma_2)$, and $v$ sees $(\sigma_2,\sigma_1)$.
+In a clique (\cref{sec:cliques}) every pair of nodes $u<v$, compared by their names in lexicographic order, has a label $(\sigma_1,\sigma_2)$. Here $\sigma_1$ holds the requests that $u$ sends to $v$, and $\sigma_2$ those that $v$ sends to $u$. Each endpoint sees the label as a pair $(\out,\inn)$ of the requests it sends and receives: $u$ sees $(\sigma_1,\sigma_2)$, and $v$ sees $(\sigma_2,\sigma_1)$.
 
 \begin{lemma}\label{lem:codes}
-Put $w(0)=0$ and $w(a)=\lfloor28\sqrt a\rfloor+2$ for $a\ge1$, so that $w(a)\le30\sqrt a$ for all $a\ge0$. For every $a\ge0$ there is an injective map from $\Lambda_{\le}(a)$ into $\{0,1\}^{w(a)}$. Given $a$ and read access to a string, one can decide whether it is the code of a label and compute, for a code, the multiplicity of any type in either multiset and the weight, in space $O(\log(a+2))$.
+Put $\mathrm{len}(0)=0$ and $\mathrm{len}(a)=\lfloor28\sqrt a\rfloor+2$ for $a\ge1$, so that $\mathrm{len}(a)\le30\sqrt a$ for all $a\ge0$. For every $a\ge0$ there is an injective map from $\Lambda_{\le}(a)$ into $\{0,1\}^{\mathrm{len}(a)}$. Given $a$ and read access to a string, one can decide whether it is the code of a label and compute, for a code, the multiplicity of any type in either multiset and the weight, in space $O(\log(a+2))$.
 \end{lemma}
 
 \begin{proof}
@@ -356,7 +371,7 @@ For $j\ge1$ let $r_j$ be the number of gaps of length at least $2^j$ and $r'_j$ 
 \]
 bits. In all, $\sigma$ takes at most $(4+\frac4{\sqrt2-1})\sqrt{2W}+1\le19.4\sqrt W+1$ bits.
 
-For $a\ge1$, encode a label $(\sigma_1,\sigma_2)\in\Lambda_{\le}(a)$ by the codes of $\sigma_1$ and $\sigma_2$, followed by zeros up to length $w(a)$. Writing $a_i=\wt\sigma_i$, we have $\sqrt{a_1}+\sqrt{a_2}\le\sqrt{2a}$ since $a_1+a_2\le a$, so the two codes take at most $19.4\sqrt{2a}+2\le28\sqrt a+2$ bits. A string is a code if it parses into two such codes of total weight at most $a$, followed by zeros. The multiplicity of the type $i$ is the multiplicity listed for the weight $i+1$, or $0$. All of this is computed by scanning the string with counters of $O(\log(a+2))$ bits, rejecting as soon as a running total exceeds $a$.
+For $a\ge1$, encode a label $(\sigma_1,\sigma_2)\in\Lambda_{\le}(a)$ by the codes of $\sigma_1$ and $\sigma_2$, followed by zeros up to length $\mathrm{len}(a)$. Writing $a_i=\wt\sigma_i$, we have $\sqrt{a_1}+\sqrt{a_2}\le\sqrt{2a}$ since $a_1+a_2\le a$, so the two codes take at most $19.4\sqrt{2a}+2\le28\sqrt a+2$ bits. A string is a code if it parses into two such codes of total weight at most $a$, followed by zeros. The multiplicity of the type $i$ is the multiplicity listed for the weight $i+1$, or $0$. All of this is computed by scanning the string with counters of $O(\log(a+2))$ bits, rejecting as soon as a running total exceeds $a$.
 \end{proof}
 
 \subsection{Cliques and their potential}\label{sec:cliques}
@@ -375,275 +390,215 @@ summed over one label $\theta_{uv}=\theta_{vu}\in\Lambda(a_{uv})$ for every pair
 the sum running over unordered pairs.
 \end{definition}
 
-Every label thus has weight equal to the budget of its pair. The pieces of \cref{sec:pieces} need this exactness, for their grade bound and for \cref{lem:atone}.
-
-The potential controls the cost of writing the labels down. By \cref{lem:codes} and Cauchy--Schwarz over the $\binom q2$ pairs, the labels of all pairs fit in
+The potential limits the cost of writing the labels down. By \cref{lem:codes} and Cauchy--Schwarz over the $\binom q2$ pairs, the labels of all pairs fit in
 \[
-\sum_{\{u,v\}}w(a_{uv})\le30\sqrt{\tbinom q2\sum a_{uv}}\le30\sqrt{\Phi(\mathcal C)}
+\sum_{\{u,v\}}\mathrm{len}(a_{uv})\le30\sqrt{\tbinom q2\sum a_{uv}}\le30\sqrt{\Phi(\mathcal C)}
 \]
-bits, so brute force over the labels of a clique uses an index of $O(\sqrt\Phi)$ bits. Our potential is the square of the potential $q\norm w_2$ of~\cite{Zhu26} (the number of nodes times the Euclidean norm of the vector of widths), written as a sum with a weight budget in place of each squared width. The factor $(q-1)^2$ rather than $q^2$ absorbs the factor by which packing scales weights (\cref{lem:energy}).
-
-For the merge, it helps to write the two copies of a label separately, $\theta_{uv}$ in the argument of $T_u$ and $\theta_{vu}$ in that of $T_v$. Let each copy range independently over the label set of its pair. Then $Z(\mathcal C)$ is the sum over all copies of $\prod_vT_v$ times one equality test for each pair.
+bits, so brute force over the labels of a clique uses an index of $O(\sqrt\Phi)$ bits. Our potential squares the potential $q\norm b_2$ of~\cite{Zhu26}, the number of nodes times the Euclidean norm of the vector $b$ of widths, with a weight budget in place of each squared width. The factor $(q-1)^2$ absorbs the scaling of weights by packing (\cref{lem:energy}).
 
 \subsection{The first clique}\label{sec:top}
 
 The recursion starts from a clique built from the network, with potential $O(s^2)$. Fix a family of networks with logspace access at size $s$, and a network $G$ in it with $M=O(s)$ edges and maximum degree $\Delta=O(\log s)$. We may assume that $s$ is large. Let $h_*$ be the largest power of $2$ with $2^{3h_*}\le s$, and put $q_*=2^{h_*}$. Then $q_*^3\le s<q_*^6$, so $h_*=\Theta(\log s)$, and halving the name length repeatedly from $h_*$ ends at $1$.
 
-Labels in the first clique encode strings of edge bits. A string $\theta\in\{0,1\}^b$ is encoded as the label $\mathrm{enc}(\theta)=(\sigma_1,\sigma_2)$ that has, for each position $\nu=1,\dots,b$, one request of type $\nu-1$, in $\sigma_1$ if $\theta_\nu=1$ and in $\sigma_2$ if $\theta_\nu=0$. Every string of $b$ bits is encoded with weight $1+2+\dots+b=b(b+1)/2$. A label of this weight is an encoding exactly when each type below $b$ occurs once in its two multisets together, and then $\theta_\nu=\mu_{\sigma_1}(\nu-1)$. In particular $\mathrm{enc}$ is injective.
+We use the encoding $\mathrm{enc}$ of \cref{sec:labelcodes} for the strings of edge bits in the first clique. A label encodes a $b$-bit string exactly when it has one occurrence of each type below $b$ in its two multisets together and no other requests. In this case $\theta_\nu=\mu_{\sigma_1}(\nu-1)$, so $\mathrm{enc}$ is injective.
 
-The first clique groups the vertices of $G$ into half of its $q_*$ nodes, as in Williams's algorithm for $2$-CSP~\cite{Wil05}, and equality tests into the other half. A grouping that put edges inside a node would leave sums over those edges inside its table. To avoid these internal sums, we subdivide every edge by an equality test. A pair carrying $b$ bits has budget $b(b+1)/2$, so concentrating edges on a few pairs increases the potential. For each pair of vertex groups, we therefore distribute its tests cyclically over the test nodes.
+As in Williams's algorithm for $2$-CSP~\cite{Wil05}, the first clique groups the vertices of $G$ into half of its $q_*$ nodes. We subdivide every edge by an equality test and group the tests into the other half, so every edge joins two nodes and no table sums over edges. A pair that shares $b$ bits has budget $b(b+1)/2$, so concentrating edges on a few pairs increases the potential. For each pair of vertex groups, we therefore distribute its tests cyclically over the test nodes. This costs about $q_*$ bits on each of the $q_*^2$ pairs, and the choice $q_*^3\le s$ keeps the total within $O(s)$ bits and the potential within $O(s^2)$.
 
 \begin{lemma}\label{lem:top}
 There is a clique $\mathcal C_0$ with name length $h_*$ and value $Z(G)$ such that:
 \begin{enumerate}[label=(\alph*)]
 \item $\Phi(\mathcal C_0)=O\bigl((M+q_*\Delta+q_*^3)^2\bigr)=O(s^2)$;
-\item every table entry of $\mathcal C_0$ is a product, with no sum, of values of functions of $G$, tests of whether labels are encodings of strings, and tests of whether two bits agree;
+\item every table entry of $\mathcal C_0$ is a single product of values of functions of $G$, tests of whether labels are encodings of strings, and tests of whether two bits agree;
 \item every budget of $\mathcal C_0$, and every factor of a table entry, given read access to the codes of its labels, can be computed in space $O(\log s)$ with logspace access to $G$, and every table entry has at most $s^{O(1)}$ factors.
 \end{enumerate}
 \end{lemma}
 
-The proof is in Appendix~\ref{app:proofs}. The constraint $q_*^3\le s$ keeps the cost of the cyclic distribution, about $q_*$ bits on each of the $q_*^2$ pairs, within $O(s)$ bits, and so within potential $O(s^2)$.
+The proof is in Appendix~\ref{app:proofs}.
 
 \section{Crossing pieces}\label{sec:pieces}
 
-Merging rows or columns reduces the number of nodes, but a crossing still carries both diagonal labels across either cut. We seek a sum of pieces with a tradeoff between the message lengths needed for the two cuts. For diagonals of total weight $H$, we construct pieces $\Pi_k$, over even $k$ with $|k|\le2H$, that sum to the crossing and that factor across the row cut through messages of weight at most $H+k/2$ and across the column cut through messages of weight at most $H-k/2$ (\cref{cor:cuts}). The two budgets add up to $2H$ whatever $k$, and \cref{sec:halving} turns this into the halving of the potential.
+A merge must pass every crossing through one of two cuts, and across either cut the crossing needs all of its bits. We split the crossing into pieces that share the cost. For diagonals of total weight $H$, the pieces $\Pi_k$, one for each even grade $|k|\le2H$, add up to the crossing. The piece of grade $k$ factors through messages of weight at most $H+k/2$ across the row cut and $H-k/2$ across the column cut (\cref{cor:cuts}). The two budgets always add up to $2H$, which \cref{sec:halving} turns into the halving of the potential. A reader who wants the architecture first can take \cref{lem:atone,cor:cuts,lem:transport} on trust and go on to \cref{sec:halving}.
 
-Fix a rectangle with corners $x,y$ in its upper row and $u,v$ in its lower row, so that $x,v$ are the ends of one diagonal and $y,u$ of the other, as in \cref{fig:rules}. Each corner sees the label of its diagonal as a pair $(\out,\inn)$, and we identify a corner with this view, whose weight $\wt\out+\wt\inn$ is that of the label. We let the labels at $x$ and $v$ have weight $a$ and those at $y$ and $u$ weight $b$, and put $H=a+b$. The crossing is $[x=v][y=u]$, where $[x=v]$ means that $\out_x=\inn_v$ and $\inn_x=\out_v$.
+Fix a rectangle with corners $x,y$ in its upper row and $u,v$ in its lower row, so that $x,v$ are the ends of one diagonal and $y,u$ of the other. Each corner sees the label of its diagonal as a pair $(\out,\inn)$, and we identify a corner with this view, whose weight $\wt\out+\wt\inn$ is that of the label. We let the labels at $x$ and $v$ have weight $a$ and those at $y$ and $u$ weight $b$, and put $H=a+b$. The crossing is $[x=v][y=u]$, where $[x=v]$ means that $\out_x=\inn_v$ and $\inn_x=\out_v$.
 
-The row cut separates $(x,y)$ from $(u,v)$, and the column cut separates $(x,u)$ from $(y,v)$. A function of the four views \emph{factors across a cut through messages} from a set $\mathcal S$ if it is a sum, over $m\in\mathcal S$, of a function of $m$ and the views on one side times a function of $m$ and the views on the other, as in a protocol in which the two sides agree on one message. When $\mathcal S=\{0,1\}^c$ this is Anthropic's notion of factoring through $c$ bits~\cite{Ant26}. Each message contributes an outer product to the matrix indexed by the views on the two sides, so the matrix has rank at most $|\mathcal S|$. The recursion needs more than a rank bound. There are two cuts, with budgets traded between them, and a message becomes part of a new label that will be cut again. Messages must therefore be labels of controlled weight, and their factors must be computable in small space (\cref{lem:transport}).
+The row cut separates $(x,y)$ from $(u,v)$, and the column cut separates $(x,u)$ from $(y,v)$. A function of the four views factors across a cut through messages from a set $\mathcal S$ if it is a sum, over $m\in\mathcal S$, of a function of $m$ and the views on one side times a function of $m$ and the views on the other. The two sides agree on a message, each computes an integer from the message and what it sees, and the function is the sum of the products. When $\mathcal S=\{0,1\}^c$ this is Anthropic's notion of factoring through $c$ bits~\cite{Ant26}, and in the language of communication complexity~\cite{KN97} the function has rank at most $|\mathcal S|$ across the cut. The recursion asks for more than a rank bound. A message becomes part of a new label that will be cut again, so messages must be labels of bounded weight, with factors computable in small space (\cref{lem:transport}).
 
-The one-bit identity~\eqref{eq:onebit} shows why a sum helps. As $4\times4$ matrices with rows indexed by $(x,y)$ and columns by $(u,v)$, its first term $[x=u][y=v]$ is a permutation matrix of rank $4$ and its second term an outer product of rank $1$; across the column cut the two ranks are exchanged. The crossing itself has rank $4$ across both cuts. For strings of $\lambda$ bits, multiplying~\eqref{eq:onebit} over the coordinates gives $2^\lambda$ terms, each passing $2\lambda$ bits through the two cuts together instead of $4\lambda$, but naming a term takes $\lambda$ bits and wipes out the saving. Grouping the terms by the number of coordinates that take the first term gives polynomially many pieces~\cite[Appendix~H]{Ant26}, and Anthropic's operators give better ones~\cite[Appendix~B]{Ant26}.
-
-We construct pieces from walks on the cube: the identity below splits an equality test at an intermediate type, whose weight the step lengths pay for. Summing routings made from these steps will give the pieces.
+The one-bit identity~\eqref{eq:onebit} is the smallest example. As $4\times4$ matrices, its two terms have ranks $4$ and $1$ across the row cut and $1$ and $4$ across the column cut, where the crossing has rank $4$ across both. Grouping the $2^\lambda$ terms of its product over $\lambda$ coordinates gives polynomially many pieces~\cite[Appendix~H]{Ant26}, and Anthropic's operators give better ones~\cite[Appendix~B]{Ant26}. Ours come from walks on the cube, with detours that cancel the joins a shared message creates along the sides and lengths that give the grade.
 
 \subsection{Walks on the cube}
 
-For $i,j\in\N$, let $i\oplus j$ be the bitwise exclusive or of their binary expansions, read as an integer, which is the dyadic sum of Walsh analysis~\cite{SWS90}, and let $\ip ij$ be the parity of the number of positions where both have a one. So $d(i,j)=i\oplus j$ is the Hamming distance in which bit $e$ has length $2^e$. Put
+For $i,j\in\N$, let $i\oplus j$ be the bitwise exclusive or of their binary expansions, read as an integer, which is the dyadic sum of Walsh analysis~\cite{SWS90}, and let $\ip ij$ be the parity of the number of positions where both have a one. A step from type $i$ to type $j$ has length
 \[
-C_{i,j}(z)=(-1)^{\ip ij}\,z^{d(i,j)},
+d(i,j)=i\oplus j
 \]
-a step of length $d(i,j)$ and sign $(-1)^{\ip ij}$, and for a Laurent polynomial $f$ write $\bar f(z)=f(1/z)$.
-
-On types below $2^r$, the matrix $C$ is the tensor product over $e<r$ of $\bigl(\begin{smallmatrix}1&z^{2^e}\\z^{2^e}&-1\end{smallmatrix}\bigr)$: a Walsh--Hadamard matrix $\mathcal H$ with entry $(i,j)$ multiplied by $z^{d(i,j)}$~\cite{SWS90}. Each factor squares to $(1+z^{2^{e+1}})I$, so the product squares to
-\[
-\prod_{e<r}(1+z^{2^{e+1}})\,I
-=(1+z^2+\dots+z^{2^{r+1}-2})\,I.
-\]
-At $z=1$ this is $\mathcal H^2=2^rI$. As $r$ grows, the scalar converges coefficientwise to $1/(1-z^2)$, giving \cref{lem:test}, which we prove directly below.
+and sign $(-1)^{\ip ij}$. So $d$ is the Hamming distance in which bit $e$ has length $2^e$, and the signs are the entries of a Walsh--Hadamard matrix. Some steps will be allowed a detour, which adds $2$ to the length of the step and reverses its sign. Without detours, the two-step walks from a type back to itself have exactly one walk of each even length; with detours, the walks of positive length cancel in pairs (\cref{lem:test}).
 
 The least significant bit of $i\oplus j$ is the parity of $i+j$, so $d(i,j)\equiv i+j\pmod 2$. Beyond this parity, the accounting below uses only
 \begin{equation}\label{eq:metric}
 d(i,j)\le i+j\qquad\text{and}\qquad j\le i+d(i,j).
 \end{equation}
-The second inequality says that the weight $j+1$ of a type is at most the weight $i+1$ of another type plus their distance.
+
+A walk from $i$ to $j$ through $\tau$ is a step from $i$ to an intermediate type $\tau$ followed by a step from $\tau$ to $j$, where the first step may take a detour. Its length is $d(i,\tau)+d(\tau,j)$, plus $2$ with a detour, and its sign is $(-1)^{\ip i\tau+\ip\tau j}$, reversed by a detour.
 
 \begin{lemma}\label{lem:test}
-For all $i,j\in\N$, $(1-z^2)\sum_{n\in\N}C_{i,n}(z)\,C_{n,j}(z)=[i=j]$ in the ring $\Z((z))$ of Laurent series.
+Let $i,j\in\N$ and $r\in\Z$. There are finitely many walks from $i$ to $j$ of length $r$, and their signs add up to $[i=j][r=0]$. More precisely, there is a sign-reversing involution on these walks with at most one fixed point: the walk through $\tau=i$ without a detour, when $i=j$ and $r=0$.
 \end{lemma}
 
 \begin{proof}
-The term for $n$ has exponent $d(i,n)+d(n,j)\ge n-i$ by~\eqref{eq:metric}, so each coefficient of the series receives finitely many terms; the sign of the term is $(-1)^{\ip{i\oplus j}n}$. Suppose $i\ne j$. Fix a position where $i$ and $j$ differ, and let $n'$ be $n$ with that bit flipped. In that position exactly one of $i\oplus n$ and $n\oplus j$ has a one, both for $n$ and for $n'$, so the flip moves the length of that bit from one step to the other and keeps the exponent. The sign changes, because $i\oplus j$ has a one in that position. The terms of each exponent therefore cancel in pairs. If $i=j$, the term for $n$ is $z^{2(i\oplus n)}$, and $i\oplus n$ runs over $\N$ as $n$ does, so the sum is $\sum_{c\ge0}z^{2c}=1/(1-z^2)$.
+Every walk of length $r$ has $\tau\le i+d(i,\tau)\le i+r$ by~\eqref{eq:metric}, so there are finitely many. Suppose $i\ne j$, and fix the lowest position $e$ where $i$ and $j$ differ. Pair each walk with the walk that has bit $e$ of $\tau$ flipped and the same detour. In position $e$ exactly one of $i\oplus \tau$ and $\tau\oplus j$ has a one, before the flip and after it, so the flip moves the length $2^e$ from one step to the other and keeps the total. It reverses the sign, because $\ip i\tau+\ip\tau j$ has the parity of $\ip{i\oplus j}\tau$, and $i\oplus j$ has a one in position $e$.
+
+Suppose $i=j$. Then a walk has sign $1$ and length $2(i\oplus \tau)$, or sign $-1$ and length $2(i\oplus \tau)+2$ with a detour, so walks of odd or negative length do not exist. At length $0$ the only walk goes through $\tau=i$ without a detour. At length $2c$ with $c\ge1$ there are exactly two, through $\tau=i\oplus c$ without a detour and through $\tau=i\oplus(c-1)$ with one, and we pair them.
 \end{proof}
 
 \subsection{Routing pieces}
 
-The cut carries one message for the rectangle, with no mark recording which corner sent a request or which corner will receive it. Consider a single request between the two rows. To cross the cut it meets an intermediate type $n$, with a half-rule at each end: a step $C_{i,n}$ or a copy $[i=n]$. The products of the two half-rules are summed over $n$ (\cref{fig:rules}(b)). Sharing the message joins every upper corner to every lower corner, with a rule given by the product of their half-rules. If all corners copied, the sides would carry equality tests as well as the diagonals. Instead, let the corners $y$ and $u$ copy, and let $x$ and $v$ step, putting the factor $1-z^2$ of \cref{lem:test} at $x$. With $I=([i=j])$, the upper corners $x,y$ indexing rows and the lower corners $u,v$ indexing columns, the four ways to cross multiply out as
-\begin{equation}\label{eq:rules}
-\begin{pmatrix}(1-z^2)\,C\\ I\end{pmatrix}\begin{pmatrix}I&C\end{pmatrix}=\begin{pmatrix}(1-z^2)\,C&I\\ I&C\end{pmatrix},
-\end{equation}
-where the upper-right entry follows from \cref{lem:test}. These choices give the diagonals their equality tests and determine the vertical rules: $xu$ gets $(1-z^2)\,C$ and $yv$ gets $C$. The column cut, with $x,u$ indexing rows, $y,v$ indexing columns and $1/z$ in place of $z$ so that horizontal lengths count negatively, gives $xy$ the rule $(1-z^{-2})\,\bar C$ and $uv$ the rule $\bar C$. Since $C_{i,j}=C_{j,i}$, no rule depends on the direction of a request. The factors $1-z^{\pm2}$ make the two side rules at $x$ vanish at $z=1$, leaving only the diagonal.
+For each rectangle, a single message crosses the cut. It lists the requests and forgets which corner sent each one and which corner will receive it. Consider one request that crosses the row cut. It meets the message at an intermediate type $\tau$, and at each of its two corners it either copies, which requires its type there to be $\tau$, or steps between its type and $\tau$. Since the message hides where a request came from, every upper corner is joined to every lower corner, and the choices at the two ends of a request combine into a rule for its pair of corners.
 
-Now let all the requests at the four corners travel at once. An occurrence of a request at a corner is a source if the corner sends it and a target if it receives it. At each corner, we list sources by type, numbering the occurrences of each type. Sources of the same type are distinct; targets of the same type are interchangeable and specified only by their multiplicities. A \emph{routing} $\rho$ sends every source at every corner to a target at another corner, meeting every target multiplicity exactly: for every corner $c$ and type $j$, exactly $\mu_{\inn_c}(j)$ sources are sent to the type $j$ at $c$. A source together with its target is a request of $\rho$, and it travels along the pair of corners at its two ends; along a diagonal it must join equal types.
+If all four corners copied, the sides would get equality tests just like the diagonals. So we let $y$ and $u$ copy and let $x$ and $v$ step, with a detour allowed at $x$. Across the row cut, a request along the diagonal $xv$ becomes a walk, which cancels unless it joins equal types with length $0$ (\cref{lem:test}). Along $yu$ its two copies force equal types. Along a vertical side it becomes a step, with a detour allowed on $xu$. The diagonals thus get their equality tests. The column cut, with rows and columns exchanged, puts steps on the horizontal sides, with a detour allowed on $xy$. Since a step has the same length and sign both ways, the rules ignore direction: diagonals join equal types, sides take steps, and only the sides at $x$ allow detours.
 
-With $i$ the type of the end at $x$ or $v$ and $j$ that at $y$ or $u$, the rules of the sides, from~\eqref{eq:rules}, are
+Now let all the requests at the four corners travel at once. An occurrence of a request at a corner is a source if the corner sends it and a target if it receives it. At each corner, we list sources by type, numbering the occurrences of each type. Sources of the same type are distinct; targets of the same type are interchangeable and specified only by their multiplicities.
+
+A routing $\rho$ sends every source at every corner to a target at another corner, meeting every target multiplicity: each corner receives as many sources of each type as its incoming multiset holds. Equivalently, a routing is a perfect matching of the sources to the targets, in which targets of the same type at the same corner are interchangeable. A source together with its target is a request of $\rho$, sent from one corner to another, and it travels along the pair of corners at its two ends. Along a diagonal it must join equal types. Along a side it is a step between its two types, and along the sides $xu$ and $xy$ at $x$ the routing also decides whether it takes a detour. The sign of $\rho$ is the product of the signs of its steps and detours. Its grade is the total length of its steps along the vertical sides $xu,yv$ minus their total length along the horizontal sides $xy,uv$, detours included. For every integer $k$, the piece of grade $k$ is the signed count
 \[
-R_{xu}=(1-z^2)\,C_{i,j},\qquad R_{vy}=C_{i,j},\qquad R_{xy}=(1-z^{-2})\,\bar C_{i,j},\qquad R_{vu}=\bar C_{i,j}
+\Pi_k(x,y,u,v)=\sum_{\rho\,:\,\mathrm{grade}(\rho)=k}\mathrm{sign}(\rho).
 \]
-(\cref{fig:rules}), and a request along a diagonal has the rule $1$. The value $\mathrm{val}(\rho)$ of the routing is the product of the rules of its requests, so in its exponents, length along the vertical sides $xu,yv$ counts positively and length along the horizontal sides $xy,uv$ negatively. Let
-\[
-\Pi_{x,y,u,v}(z)=\sum_\rho\mathrm{val}(\rho),
-\]
-summed over all routings. There are finitely many routings, so $\Pi_{x,y,u,v}$ is a Laurent polynomial. Its coefficients $\Pi_k=[z^k]\Pi_{x,y,u,v}$ are the pieces, and $k$ is the grade of $\Pi_k$.
+There are finitely many routings, so only finitely many pieces are nonzero.
 
-\begin{figure}[htb]
-\centering
-\begin{tikzpicture}[x=1cm,y=0.85cm]
-\node[font=\small] at (1.1,3.25) {(a) Routing rules};
-\node[font=\small] at (6.55,3.25) {(b) Splitting a diagonal};
-\node[font=\small] at (11.27,3.25) {(c) One-bit pairings};
-\draw[black!25] (4.45,-1.0)--(4.45,3.55);
-\draw[black!25] (8.65,-1.0)--(8.65,3.55);
-\coordinate (x) at (0,2.2); \coordinate (y) at (3.2,2.2); \coordinate (u) at (0,0); \coordinate (v) at (3.2,0);
-\draw[thick] (x)--(v); \draw[thick] (y)--(u);
-\draw (x)--(y) node[midway,above,font=\small] {$(1-z^{-2})\,\bar C_{i,j}$};
-\draw (u)--(v) node[midway,below,font=\small] {$\bar C_{i,j}$};
-\draw (x)--(u) node[midway,left,font=\small] {$(1-z^2)\,C_{i,j}$};
-\draw (y)--(v) node[midway,right,font=\small] {$C_{i,j}$};
-\node[font=\scriptsize,fill=white,inner sep=1.5pt] at (1.6,1.1) {equal types};
-\foreach \p/\l/\a in {x/x/above left,y/y/above right,u/u/below left,v/v/below right}{\fill (\p) circle (2.5pt) node[\a] {$\l$};}
-\begin{scope}[xshift=5.0cm]
-\coordinate (x) at (0,2.2); \coordinate (y) at (2.6,2.2); \coordinate (u) at (0,0); \coordinate (v) at (2.6,0); \coordinate (n) at (1.3,1.1);
-\draw[black!25] (x)--(y)--(v)--(u)--cycle;
-\draw[dashed,black!55] (-0.35,1.1)--(3.4,1.1);
-\node[anchor=south east,font=\scriptsize,text=black!70,inner sep=1.5pt] at (3.4,1.12) {row cut};
-\draw[thick] (x)--(n) node[pos=0.3,right=4pt,font=\small] {$(1-z^2)\,C_{i,n}$};
-\draw[thick] (n)--(v) node[pos=0.7,left=4pt,font=\small] {$C_{n,j}$};
-\fill[white] (n) circle (2.6pt); \draw (n) circle (2.6pt);
-\node[font=\small,below left=0pt] at (n) {$n$};
-\foreach \p/\l/\a in {x/x/above left,y/y/above right,u/u/below left,v/v/below right}{\fill (\p) circle (2.5pt) node[\a] {$\l$};}
-\node[font=\small] at (1.3,-0.75) {$\sum_n(\cdot)=[i=j]$};
-\end{scope}
-\begin{scope}[xshift=8.95cm]
-\foreach \dx/\kind/\val in {0/0/{1},1.75/1/{1-z^2},3.5/2/{1-z^{-2}}}{
-\begin{scope}[xshift=\dx cm]
-\coordinate (x) at (0,1.95); \coordinate (y) at (1.15,1.95); \coordinate (u) at (0,0.25); \coordinate (v) at (1.15,0.25);
-\draw[black!25] (x)--(y)--(v)--(u)--cycle;
-\ifnum\kind=0
-\draw[thick] (x)--(v); \draw[thick] (y)--(u);
-\else\ifnum\kind=1
-\draw[thick] (x)--(u); \draw[thick] (y)--(v);
-\else
-\draw[thick] (x)--(y); \draw[thick] (u)--(v);
-\fi\fi
-\foreach \p/\l/\a in {x/x/above,y/y/above,u/u/below,v/v/below}{\fill (\p) circle (2.2pt) node[\a,font=\small] {$\l$};}
-\node[font=\small] at (0.575,-0.75) {$\val$};
-\end{scope}}
-\end{scope}
-\end{tikzpicture}
-\caption{(a) Routing rules; transposition exchanges vertical and horizontal sides and replaces $z$ by $1/z$. (b) Splitting the diagonal $xv$ at an intermediate type $n$; summing over $n$ recovers equality (\cref{lem:test}). (c) The three possible pairings for one-bit labels, with their values when the endpoint directions permit them. At $z=1$ only the diagonal pairing remains.}
-\label{fig:rules}
-\end{figure}
-
-Every grade is even and has absolute value at most $2H$. Indeed, every exponent of the rule of a request between types $i$ and $j$ is congruent to $(i+1)+(j+1)$ modulo $2$ and at most $(i+1)+(j+1)$ in absolute value. On a side the exponents are $\pm d(i,j)$, and also $\pm(d(i,j)+2)$ at $x$, with $d(i,j)\equiv i+j$ and $d(i,j)+2\le(i+1)+(j+1)$ by~\eqref{eq:metric}; on a diagonal the exponent is $0$ and $i=j$. Every occurrence of a request at a corner is an end of exactly one request of $\rho$, and the occurrences at the four corners weigh $2a+2b=2H$ in all. Hence $\Pi_k=0$ unless $k$ is even and $|k|\le2H$.
+Every grade is even and has absolute value at most $2H$. A request between types $i$ and $j$ adds to the grade a number congruent to $(i+1)+(j+1)$ modulo $2$ and at most $(i+1)+(j+1)$ in absolute value. On a side it adds $\pm d(i,j)$, or $\pm(d(i,j)+2)$ with a detour, where $d(i,j)\equiv i+j$ and $d(i,j)+2\le(i+1)+(j+1)$ by~\eqref{eq:metric}. On a diagonal it adds $0$, and $i=j$. Every occurrence at a corner is an end of exactly one request of $\rho$, and the occurrences at the four corners weigh $2a+2b=2H$ in all, so $\Pi_k=0$ unless $k$ is even and $|k|\le2H$.
 
 \begin{lemma}\label{lem:atone}
-If $\wt x=\wt v$, then $\Pi_{x,y,u,v}(1)=[x=v][y=u]$.
+If $\wt x=\wt v$, then $\sum_k\Pi_k(x,y,u,v)=[x=v][y=u]$.
 \end{lemma}
 
 \begin{proof}
-At $z=1$ the rules of the two sides at $x$ vanish, because of their factors $1-z^{\pm2}$, so $\mathrm{val}(\rho)(1)=0$ for every routing with a request along a side at $x$. So $\Pi_{x,y,u,v}(1)$ is the sum of $\mathrm{val}(\rho)(1)$ over the routings in which every request at $x$ travels along the diagonal $xv$.
+Pair each routing that has a request along a side at $x$ with the routing that differs only in whether the first such request, in a fixed order, takes a detour. The two have opposite signs and cancel in the sum over all grades. What remains is the routings in which every request at $x$ travels along the diagonal $xv$.
 
-In such a routing every source at $x$ goes to a target of the same type at $v$, and every target at $x$ receives a source of the same type from $v$. These requests use occurrences at $v$ of total weight $\wt x=\wt v$, and every request has positive weight, so they use all the occurrences at $v$. Hence $\out_x=\inn_v$ and $\inn_x=\out_v$, and no request travels along $vy$ or $vu$. The requests at $y$ and $u$ must then travel along $yu$, which forces $\out_y=\inn_u$ and $\inn_y=\out_u$. Conversely, if $x=v$ and $y=u$, there is exactly one such routing, which sends every source to its own type at the opposite corner, and its value is $1$.
+In such a routing every source at $x$ goes to a target of the same type at $v$, and every target at $x$ receives a source of the same type from $v$. These requests use occurrences at $v$ of total weight $\wt x=\wt v$, and every request has positive weight, so they use all the occurrences at $v$. Hence $\out_x=\inn_v$ and $\inn_x=\out_v$, and no request travels along $vy$ or $vu$. The requests at $y$ and $u$ must then travel along $yu$, which forces $\out_y=\inn_u$ and $\inn_y=\out_u$. Conversely, if $x=v$ and $y=u$, there is exactly one such routing, which sends every source to its own type at the opposite corner, and its sign is $1$.
 \end{proof}
+
+This pairing moves the grade by $\pm2$, so a single piece may be nonzero on corners that disagree, as the terms of the one-bit identity are.
 
 \begin{lemma}\label{lem:symmetry}
-$\Pi_{x,y,u,v}(z)=\Pi_{x,u,y,v}(1/z)$.
+$\Pi_k(x,y,u,v)=\Pi_{-k}(x,u,y,v)$ for every $k$.
 \end{lemma}
 
 \begin{proof}
-On the right, $u$ plays the part of the upper corner $y$ and $y$ that of the lower corner $u$: we transpose the rectangle, reflecting it in its diagonal $xv$. A routing for $(x,y,u,v)$ is also a routing for $(x,u,y,v)$, since no source or target changes. Its requests keep their ends, but vertical sides become horizontal and horizontal sides vertical, so the rule of every request becomes the same rule in $1/z$, and $\mathrm{val}(\rho)(z)$ becomes $\mathrm{val}(\rho)(1/z)$.
+The right side transposes the rectangle, reflecting it in its diagonal $xv$, so that $u$ becomes the upper corner and $y$ the lower one. A routing for $(x,y,u,v)$ is also a routing for $(x,u,y,v)$, since every source and target stays the same, and $x$ keeps its detours. Its requests keep their ends, but vertical sides become horizontal and horizontal sides vertical. So every routing keeps its sign, and its grade changes sign.
 \end{proof}
 
-For one-bit labels, the pieces can be written explicitly. In this paragraph let $x,y,u,v$ denote the encoded bits: a $1$ is a source at an upper corner and a target at a lower corner. Every request has type $0$. A pairing is allowed when its endpoint bits agree on a diagonal or vertical side, and differ on a horizontal side. The three possible pairings (\cref{fig:rules}(c)) therefore give
+For one-bit labels, the pieces can be written out. Let $x,y,u,v$ now denote the encoded bits, a $1$ being a source at an upper corner and a target at a lower one. Every request has type $0$, so steps have length $0$ and sign $1$, and only detours move the grade. A pairing of the corners is allowed when its endpoint bits agree on a diagonal or a vertical side and differ on a horizontal side. The diagonal pairing gives one routing, of grade $0$; the vertical pairing gives one of grade $0$ and, with a detour, one of grade $2$ and sign $-1$; the horizontal pairing likewise gives grades $0$ and $-2$. Hence
 \[
-\Pi(z)=[x=v][y=u]+(1-z^2)[x=u][y=v]+(1-z^{-2})[x\ne y][u\ne v].
+\Pi_0=2[x+y=u+v],\qquad\Pi_2=-[x=u][y=v],\qquad\Pi_{-2}=-[x\ne y][u\ne v],
 \]
-Thus $\Pi_2=-[x=u][y=v]$, $\Pi_{-2}=-[x\ne y][u\ne v]$, and $\Pi_0=2[x+y=u+v]$: the constant coefficient counts the two matchings whenever the corners hold two sources and two targets. The row and column ranks of these pieces over $\mathbb Q$ are $(4,1)$, $(1,4)$ and $(3,3)$, respectively, compared with $(4,4)$ for the crossing. For $\Pi_0$, the three rank-one blocks are indexed by $x+y=u+v$ across rows and by $x-u=v-y$ across columns. These pieces differ from the two terms of~\eqref{eq:onebit}.
-
-When all four encoded bits are $1$, $\Pi(z)=2-z^2$ and $\Pi_2=-1$. After transposition $u$ is an upper target and $y$ a lower source, so the encoded bits become $(1,0,0,1)$, giving $2-z^{-2}$.
+where $\Pi_0$ counts the two matchings whenever the corners hold two sources and two targets. Their row and column ranks over $\mathbb Q$ are $(3,3)$, $(4,1)$ and $(1,4)$, against $(4,4)$ for the crossing; they differ from the two terms of~\eqref{eq:onebit}.
 
 \subsection{Factoring across the two cuts}
 
-To factor a piece across the row cut, we cut every request that crosses it. A message $m=(\eta,\zeta)$ is a label whose first multiset $\eta$ is sent downward across the row cut and whose second multiset $\zeta$ is sent upward. A request that crosses the row cut meets the message at an intermediate type $n$, and at its corner, of type $i$, it has the half-rule of~\eqref{eq:rules}: the step $(1-z^2)\,C_{i,n}$ at $x$ or $C_{i,n}$ at $v$, and the copy $[i=n]$ at $y$ or $u$.
+To factor a piece across the row cut, we cut every request that crosses it. A message $m=(\eta,\zeta)$ is a label whose first multiset $\eta$ is sent downward across the row cut and whose second multiset $\zeta$ is sent upward. A request that crosses the row cut meets the message at an intermediate type $\tau$. If its type at its corner is $i$, it steps between $i$ and $\tau$ at $x$ or $v$, with a detour allowed at $x$, and copies at $y$ or $u$, which requires $i=\tau$.
 
-Cutting every crossing request leaves a smaller routing problem on each side. An upper half-routing for views $x,y$ and a message $m$ sends every source at $x$ or $y$ either to a target at the other upper corner or downward as a request of $\eta$, and sends every request of $\zeta$ to a target at $x$ or $y$. It must give $x$ and $y$ exactly their incoming multisets, and the requests sent downward must have exactly the multiplicities of $\eta$. So the requests of $\eta$ are interchangeable targets here, while those of $\zeta$ are numbered sources, as at a corner.
+Cutting every crossing request leaves a smaller routing problem on each side. An upper half-routing for views $x,y$ and a message $m$ sends every source at $x$ or $y$ either to a target at the other upper corner or downward as a request of $\eta$, and sends every request of $\zeta$ to a target at $x$ or $y$. It must give $x$ and $y$ their incoming multisets, and the requests sent downward must have exactly the multiplicities of $\eta$. So the requests of $\eta$ are interchangeable targets here, while those of $\zeta$ are numbered sources, as at a corner.
 
-The value of an upper half-routing is the product of $R_{xy}$ over the requests between $x$ and $y$ and of the half-rules over the requests of the message, and $\Nup(x,y;m)$ is the sum of these values. A lower half-routing for $u,v$ and $m$ is defined in the same way, with the roles of $\eta$ and $\zeta$ exchanged and the rule $R_{vu}$ between $u$ and $v$; $\Ndown(u,v;m)$ is the sum of their values.
+As in a routing, requests between $x$ and $y$ are steps, and an upper half-routing decides which of its steps at $x$ take detours. Its sign is the product of the signs of its steps and detours. Its grade is the total length of its steps across the cut, counted positively, minus the total length of its requests between $x$ and $y$, with detours included in both. For every integer $c$, let $\Nup_c(x,y;m)$ be the signed count of the upper half-routings of grade $c$. Lower half-routings for $u,v$ and $m$ are defined in the same way, with $\eta$ and $\zeta$ exchanged, requests between $u$ and $v$, steps only at $v$, and no detours. Their signed count at grade $c$ is $\Ndown_c(u,v;m)$.
 
 \begin{lemma}\label{lem:rowcut}
-If $x,v$ have weight $a$ and $y,u$ have weight $b$, then
+Let $x,v$ have weight $a$ and $y,u$ weight $b$. Every upper half-routing for $x,y$ and $m$, and every lower half-routing for $u,v$ and $m$, has grade at least $\wt m-H$. For every integer $k$,
 \[
-\Pi_{x,y,u,v}(z)=\sum_m\Nup(x,y;m)\,\Ndown(u,v;m)
+\Pi_k(x,y,u,v)=\sum_m\sum_c\Nup_{k-c}(x,y;m)\,\Ndown_c(u,v;m),
 \]
-in $\Z((z))$, and every exponent of $\Nup(x,y;m)$ and of $\Ndown(u,v;m)$ is at least $\wt m-H$.
+and only finitely many terms of the sum are nonzero.
 \end{lemma}
 
 \begin{proof}
-We first bound the exponents. Fix an upper half-routing for $m$, and give every occurrence of type $i$ at $x$ or $y$ its weight $i+1$. These occurrences weigh $H$ in all, and each lies in exactly one factor of the value. A request between $x$ and $y$, of types $i$ and $j$, has exponents at least $-d(i,j)-2\ge-(i+1)-(j+1)$, by the first inequality of~\eqref{eq:metric}. A request of the message of type $n$, met at a corner occurrence of type $i$, has a half-rule whose exponents are at least $(n+1)-(i+1)$: for a step this is the second inequality of~\eqref{eq:metric}, and a copy has $n=i$. Every request of the message is met exactly once, so every exponent of $\Nup(x,y;m)$ is at least $\wt m-H$, and the same argument applies to $\Ndown(u,v;m)$. In particular only finitely many messages contribute to each power of $z$ in $\sum_m\Nup(x,y;m)\,\Ndown(u,v;m)$.
+We first bound the grades. Fix an upper half-routing for $m$, and give every occurrence of type $i$ at $x$ or $y$ its weight $i+1$. These occurrences weigh $H$ in all, and each lies at an end of exactly one request. A request between $x$ and $y$, of types $i$ and $j$, adds at least $-d(i,j)-2\ge-(i+1)-(j+1)$ to the grade, by the first inequality of~\eqref{eq:metric}. A request of the message of type $\tau$, met at a corner occurrence of type $i$, adds at least $\tau -i=(\tau+1)-(i+1)$: for a step this is the second inequality of~\eqref{eq:metric}, and a copy has $\tau=i$. Every request of the message is met exactly once, so the grade is at least $\wt m-H$. The same argument applies to lower half-routings. So a nonzero term has $\wt m-H\le c\le k-\wt m+H$. Only finitely many messages satisfy this, only finitely many $c$ for each, and for each message there are finitely many half-routings.
 
-Now glue. Given an upper and a lower half-routing for $m$, join the requests of type $n$ sent downward in the upper one, taken in the order of their sources, one by one to the requests of type $n$ of $\eta$ in the lower one, and likewise upward. This gives an assignment of every source at a corner to a target at another corner, meeting every target multiplicity, together with an intermediate type for every request between the rows. Cutting in the same order inverts the gluing, so every assignment with intermediate types arises from exactly one pair of half-routings, and the value of the pair is the product of the rules of the requests inside the rows and of the half-rules of the requests between them.
+Now glue. Given an upper and a lower half-routing for $m$, join the requests of type $\tau$ sent downward in the upper one, taken in the order of their sources, one by one to the requests of type $\tau$ of $\eta$ in the lower one, and likewise upward. The result assigns every source at a corner to a target at another corner, meeting every target multiplicity. It also gives every request between the rows an intermediate type, and fixes the detours at $x$. Its grade counts the steps along $xu$ and $yv$ and the walks along $xv$ positively, the steps along $xy$ and $uv$ negatively, and copies as $0$, detours included. Cutting in the same order inverts the gluing, so every such assignment arises from exactly one pair of half-routings, whose signs multiply and whose grades add. The right side of the lemma is therefore the signed count of the assignments of grade $k$.
 
-Such an assignment need not be a routing: a request along a diagonal may join two different types. Summing over the intermediate types repairs this. For each request between the rows, the sum of the products of its two half-rules is the entry of~\eqref{eq:rules} for its two corners: the rule of its side on $xu$ or $yv$, and the test $[i=j]$ on a diagonal, by \cref{lem:test} on $xv$. So the sum over intermediate types turns each assignment into the product of the rules of its requests, which vanishes unless every request along a diagonal joins equal types. The assignments that survive are exactly the routings, and the total is $\Pi_{x,y,u,v}(z)$. The sums may be rearranged in $\Z((z))$, since the exponents of $(1-z^2)C_{i,n}$ are at least $n-i$ and each power of $z$ receives finitely many messages.
+An assignment need not be a routing: a request along the diagonal $xv$ is a walk from its type $i$ at $x$ through its intermediate type to its type $j$ at $v$, and $i$ may differ from $j$. Take the first request along $xv$, in a fixed order, whose walk is paired by \cref{lem:test}, and replace its walk by its partner. The partner is paired too and every other request stays the same, so the same request is chosen again and the replacement is an involution. It changes the intermediate type and the detour of that request, and so possibly the message, which is harmless because the sum runs over all messages. It keeps the length, and so the grade, and it reverses the sign, so these assignments cancel in pairs. In the remaining assignments, every request along $xv$ takes the unpaired walk between equal types, every request along $yu$ joins equal types because both of its ends copy, and every request along $xu$ or $yv$ is the step of its side, with the detour chosen at $x$. These are exactly the routings of grade $k$, with their signs.
 \end{proof}
 
 \begin{corollary}\label{cor:cuts}
 If $x,v$ have weight $a$ and $y,u$ have weight $b$, then for every even $k$ with $|k|\le2H$,
 \begin{align*}
-\Pi_k&=\sum_{m\in\Lambda_{\le}(H+k/2)}\ \sum_c[z^{k-c}]\Nup(x,y;m)\cdot[z^c]\Ndown(u,v;m)\qquad\text{(row cut)},\\
-\Pi_k&=\sum_{m\in\Lambda_{\le}(H-k/2)}\ \sum_c[z^{-k-c}]\Nup(x,u;m)\cdot[z^c]\Ndown(y,v;m)\qquad\text{(column cut)},
+\Pi_k&=\sum_{m\in\Lambda_{\le}(H+k/2)}\ \sum_c\Nup_{k-c}(x,y;m)\,\Ndown_c(u,v;m)\qquad\text{(row cut)},\\
+\Pi_k&=\sum_{m\in\Lambda_{\le}(H-k/2)}\ \sum_c\Nup_{-k-c}(x,u;m)\,\Ndown_c(y,v;m)\qquad\text{(column cut)},
 \end{align*}
 where only $c$ with $\wt m-H\le c\le H\pm k-\wt m$ contribute, with $+$ for the row cut and $-$ for the column cut. In particular $|c|\le3H$.
 \end{corollary}
 
 \begin{proof}
-Put $\delta=\wt m-H$. By \cref{lem:rowcut}, a pair of monomials of $\Nup(x,y;m)$ and $\Ndown(u,v;m)$ with exponents $r-c$ and $c$ has $c\ge\delta$ and $r-c\ge\delta$, that is, $\delta\le c\le r-\delta$. This range is empty unless $\wt m\le H+r/2$, and since $\delta\ge-H$ and $|r|\le2H$ it lies in $[-H,3H]$. Taking $r=k$ gives the row cut. By \cref{lem:symmetry}, $\Pi_k$ is the coefficient of $z^{-k}$ in $\Pi_{x,u,y,v}$, whose views have the same weights, and taking $r=-k$ there gives the column cut.
+Put $\delta=\wt m-H$. By \cref{lem:rowcut}, a nonzero term with grades $r-c$ and $c$ has $c\ge\delta$ and $r-c\ge\delta$, that is, $\delta\le c\le r-\delta$. This range is empty unless $\wt m\le H+r/2$, and since $\delta\ge-H$ and $|r|\le2H$ it lies in $[-H,3H]$. Taking $r=k$ gives the row cut. By \cref{lem:symmetry}, $\Pi_k(x,y,u,v)=\Pi_{-k}(x,u,y,v)$, whose views have the same weights, and taking $r=-k$ there gives the column cut.
 \end{proof}
 
-The example after \cref{lem:symmetry} shows the two cuts producing the same piece, $\Pi_2=-1$, with $H=2$. On the row cut, $x$ and $y$ receive nothing, so both of their requests cross downward: $y$ copies type $0$, and $x$ steps to some type $n$, with the half-rule $(1-z^2)\,z^n$. The message $\eta=\{0,n\}$ weighs $n+2\le H+1$, so $n\le1$. For $n=0$ the lower half sends the two requests of $\eta$ to $u$ and $v$ in either order, so $\Nup=1-z^2$ and $\Ndown=2$. For $n=1$ the request of type $1$ cannot be copied at $u$ and must go to $v$, so $\Nup=(1-z^2)\,z$ and $\Ndown=z$; type $1$ occurs at no corner, yet it contributes. On the column cut the cap is $H-1=1$. Each column holds one source and one target, so a nonempty message would cross in both directions and weigh at least $2$. Only the empty message remains, with $\Nup(x,u;\emptyset)=1-z^{-2}$ and $\Ndown(y,v;\emptyset)=1$. The contributions at splits $c=0,1$ are $-2,1$ on the row cut and $-1,0$ on the column cut. Both sum to $-1$, but choosing the column cut at $c=0$ and the row cut at $c=1$ would give $0$. So a merge may choose its cut by the grades, but must keep it for all the splits.
-
-The full index of each factorization in \cref{cor:cuts} is the pair $(m,c)$, where the split $c$ has $O(\log(H+2))$ bits; the merge of \cref{sec:merge} records $c$ in its choice and packs $m$ into the label shared by two rows.
+Return to the example with all four encoded bits equal to $1$, where $H=2$ and $\Pi_2=-1$; we list only the grades that contribute. Across the row cut both upper requests travel down: $y$ copies type $0$ and $x$ steps to a type $\tau$, with $\tau+2\le3$. For $\tau=0$ the upper side counts $1$ at grade $0$ and $-1$ at grade $2$, and the lower side counts $2$ at grade $0$, since the two requests reach $u$ and $v$ in either order. For $\tau=1$ the upper side counts $1$ at grade $1$, and only $v$ can receive type $1$, so the lower side counts $1$ at grade $1$; a type that occurs at no corner still contributes. Across the column cut the message weighs at most $1$, and each column holds one source and one target, so the message is empty; in the transposed rectangle the left column then counts $-1$ at grade $-2$, through its detour, and the right column $1$ at grade $0$. By split, the two cuts contribute
+\[
+\begin{array}{lccc}
+ & c=0 & c=1 & \text{total}\\\hline
+\text{row cut} & -2 & 1 & -1\\
+\text{column cut} & -1 & 0 & -1
+\end{array}
+\]
+Both give $\Pi_2=-1$, but the column cut at $c=0$ together with the row cut at $c=1$ would give $0$. A merge must keep one cut for all the splits.
 
 \subsection{Computing the factors}
 
-A table entry of a merged clique needs the factors $\Nup$ and $\Ndown$ only at single exponents. They are signed counts as well, and a short recursion computes them.
+A table entry of a merged clique needs the factors $\Nup$ and $\Ndown$ only at single grades. They are signed counts, and a balanced recursion computes them in small space.
 
 \begin{lemma}\label{lem:transport}
-Let $W=\wt x+\wt y+\wt m$. For every integer $c$, the coefficient $[z^c]\Nup(x,y;m)$ is the value of a formula with $\ell$-cost $O\bigl(\sqrt W+(\ell+\log(W+2))\log(W+2)\bigr)$ for every $\ell\ge1$, which is $O(\sqrt W+\log^2(W+2))$-explicit given read access to the codes of $x$, $y$ and $m$. The same holds for $[z^c]\Ndown(u,v;m)$, with $W=\wt u+\wt v+\wt m$.
+Let $W=\wt x+\wt y+\wt m$. For every integer $c$, the signed count $\Nup_c(x,y;m)$ is the value of a formula with $\ell$-cost $O\bigl(\sqrt W+(\ell+\log(W+2))\log(W+2)\bigr)$ for every $\ell\ge1$, which is $O(\sqrt W+\log^2(W+2))$-explicit given read access to the codes of $x$, $y$ and $m$. The same holds for $\Ndown_c(u,v;m)$, with $W=\wt u+\wt v+\wt m$.
 \end{lemma}
 
-The idea is a balanced split. The factor $\Nup(x,y;m)$ is a signed count of maps from the sources $\out_x$, $\out_y$ and $\zeta$ to the targets $\inn_x$, $\inn_y$ and $\eta$. The formula splits such a map at the first source at which the running weight of the sources and their targets reaches half of the total; with that source and its target set aside, the parts before and after it weigh at most $W/2$. The targets used by the first half form a multiset of weight at most $W$, which takes $O(\sqrt W)$ bits by \cref{lem:codes}, and the weight halves at every level. The proof is in Appendix~\ref{app:proofs}.
+The factor $\Nup_c(x,y;m)$ is a signed count of maps from the sources $\out_x$, $\out_y$ and $\zeta$ to the targets $\inn_x$, $\inn_y$ and $\eta$. A balanced formula splits such a map at the first source at which the running weight of the sources and their targets reaches half of the total. The two halves share only the multiset of targets used by the first, a message of weight at most $W$ and so of $O(\sqrt W)$ bits (\cref{lem:codes}). The weight halves at every level. The proof is in Appendix~\ref{app:proofs}.
 
 \section{Halving node names}\label{sec:halving}
 
-Each piece of a crossing factors across either cut. For each list of grades, we must choose one cut for the whole clique and show that the resulting messages fit into a smaller clique, so that the construction can be repeated. Each step takes a clique $\mathcal C$ with even name length $h$ and rewrites its value as
+Each piece of a crossing factors across either cut. Given the grades, a merge chooses one cut for the whole clique and packs the messages into a smaller clique, so that the step can be repeated. Each step takes a clique $\mathcal C$ with even name length $h$ and rewrites its value as
 \[
 Z(\mathcal C)=\sum_\iota Z(\mathcal C_\iota),\qquad\frac{\Phi(\mathcal C_\iota)}{h/2}\le\frac{\Phi(\mathcal C)}h,
 \]
-where $\iota$ chooses a piece and a split in every rectangle, and each $\mathcal C_\iota$ has name length $h/2$. Repeating the step $\log h_*$ times leaves two nodes. We then unfold the clique values and table entries into a formula and use the potential bound to control the indices on every path.
+where $\iota$ chooses a piece and a split in every rectangle, and each $\mathcal C_\iota$ has name length $h/2$. Repeating the step $\log h_*$ times leaves two nodes, and the potential then bounds the indices on every path of the unfolded formula.
 
 \subsection{One merge}\label{sec:merge}
 
-Let $\mathcal C$ be a clique with even name length $h\ge2$, and put $g=2^{h/2}$, so that $q=g^2$. Write each node as $(A,B)$, where $A,B\in\{0,1\}^{h/2}$ are the first and second halves of its name, and call $A$ its row and $B$ its column. In the lexicographic order of names, $(A,B)<(A',B')$ whenever $A<A'$, and $(A,B)<(A,B')$ whenever $B<B'$.
+A merge expands the crossing of every rectangle into pieces, chooses one cut for the whole grid, collects what two rows or two columns share into a bundle, and packs each bundle into one label, so that the result is again a clique.
 
-A pair of nodes in the same row is horizontal, one in the same column is vertical, and pairs of either kind are straight. For rows $A<A'$ and columns $B<B'$, the rectangle $R=\{A,A'\}\times\{B,B'\}$ has the corners
+Let $\mathcal C$ be a clique with even name length $h\ge2$, and put $g=2^{h/2}$, so that $q=g^2$. Split every name into halves and write the node as $(A,B)$, with row $A$ and column $B$ in $\{0,1\}^{h/2}$; names are ordered lexicographically, so the row comes first. A pair of nodes in one row is horizontal, a pair in one column is vertical, and both kinds are straight. Every other pair is a diagonal of exactly one rectangle $R=\{A,A'\}\times\{B,B'\}$, with $A<A'$, $B<B'$ and corners
 \[
-x=(A,B),\qquad y=(A,B'),\qquad u=(A',B),\qquad v=(A',B'),
+x=(A,B),\qquad y=(A,B'),\qquad u=(A',B),\qquad v=(A',B').
 \]
-and the diagonals $\{x,v\}$ and $\{y,u\}$. Every pair of nodes in different rows and different columns is a diagonal of exactly one rectangle. The copies of the diagonal labels at the four corners, seen from their corners, are the views of \cref{sec:pieces}, and $H_R$ is the sum of the budgets of the two diagonals.
+Seen from its corners, each diagonal label gives the views of \cref{sec:pieces}, and $H_R$ is the sum of the budgets of the two diagonals.
 
-A choice $\iota$ picks for every rectangle $R$ two integers, an even grade $k_R$ with $|k_R|\le2H_R$ and a split $c_R$ with $|c_R|\le3H_R$. To see what a merged clique must hold, expand $Z(\mathcal C)$. Writing out the copies, $Z(\mathcal C)$ is the sum over all copies of $\prod_vT_v$ times the equality tests of all pairs. The tests of the two diagonals of each rectangle multiply to its crossing. Every copy has weight equal to the budget of its pair, so \cref{lem:atone} and the parity of grades express the crossing as $\sum_k\Pi_k$, over even $k$ with $|k|\le2H_R$. Expanding the product over rectangles gives $Z(\mathcal C)=\sum_{\mathbf k}Z_{\mathbf k}$, over the lists $\mathbf k=(k_R)_R$ of grades, where $Z_{\mathbf k}$ is the sum over all copies of $\prod_vT_v$ times the tests of the straight pairs times $\prod_R\Pi_{k_R}$.
+Give each endpoint its own copy of each label. Then $Z(\mathcal C)$ is the sum over all copies of $\prod_vT_v$ times an equality test for every pair, and the tests on the two diagonals of a rectangle multiply to its crossing. Every copy has the weight of its pair's budget, so by \cref{lem:atone} the crossing of $R$ is the sum of its pieces $\Pi_{k_R}$ over even grades $|k_R|\le2H_R$, and expanding the product over the rectangles writes $Z(\mathcal C)$ as a sum over the grades of all rectangles.
 
-Fix $\mathbf k$ and take the row cut of every piece. The horizontal tests stay inside their rows. A vertical test with budget $a$ compares copies $p,p'$ held in two different rows, and we write it as
+A merge fixes these grades and chooses one cut for the whole grid before summing over the splits $c_R$ of \cref{cor:cuts}, $|c_R|\le3H_R$, because the two cuts agree only after that sum (see the example after \cref{cor:cuts}). We write $\iota$ for a choice of all the grades and splits.
+
+Take the row cut in every rectangle. The horizontal tests stay inside their rows. A vertical test of budget $a$ compares copies $p,p'$ held in two different rows, and it factors through a label of that weight:
 \[
 [p=p']=\sum_{\lambda\in\Lambda(a)}[p=\lambda][p'=\lambda].
 \]
-By \cref{cor:cuts}, each $\Pi_{k_R}$ is a sum over messages $m_R\in\Lambda_{\le}(H_R+k_R/2)$ and splits $c_R$ with $|c_R|\le3H_R$, where the splits outside the range of \cref{cor:cuts} give $0$. So two rows $A<A'$ share a tuple $\chi_{A,A'}$ of $g$ labels $\lambda$, one for the vertical pair in each column, and $\binom g2$ messages $m_R$, one for each rectangle on the two rows. The tuple ranges over the product $\mathcal S_{A,A'}$ of the sets $\Lambda(a)$ of the vertical pairs and $\Lambda_{\le}(H_R+k_R/2)$ of the rectangles, where here and below $R$ is the rectangle with rows $A,A'$ and columns $B,B'$. Once the splits $\mathbf c=(c_R)_R$ and the tuples are fixed, every remaining factor involves the copies of a single row. Write $\chi_A$ for the tuples shared by $A$ with the other rows, and put
-\begin{equation}\label{eq:table}
-\Xi^{\mathbf c}_A(\chi_A)=\sum_\xi\ \prod_BT_{(A,B)}(\xi_{(A,B)})\cdot\prod_{\text{horizontal}}[\text{copies agree}]\cdot\prod_{\text{vertical}}[\text{copy}=\lambda]\cdot\prod_R\Psi_R,
-\end{equation}
-the sum over the settings $\xi=(\xi_v)_{v\in A\times\{0,1\}^{h/2}}$ of the old nodes of row $A$, that is, over all copies held in row $A$, each in the label set of its pair. The horizontal tests compare the two copies of each pair inside the row. The vertical tests compare the copy at $(A,B)$ of the label of a vertical pair with the label $\lambda$ of that pair in $\chi_A$. The last product has one factor for each rectangle $R$ with $A$ among its rows, with the message $m_R$ from $\chi_A$ and the views read from $\xi$:
-\begin{align*}
-\Psi_R&=[z^{k_R-c_R}]\Nup(x,y;m_R) &&\text{if $A$ is its upper row},\\
-\Psi_R&=[z^{c_R}]\Ndown(u,v;m_R) &&\text{if $A$ is its lower row}.
-\end{align*}
-Summing the copies row by row gives
-\begin{equation}\label{eq:rowsum}
-Z_{\mathbf k}=\sum_{\mathbf c}\ \sum_{(\chi_{A,A'})_{A<A'}}\ \prod_A\Xi^{\mathbf c}_A(\chi_A),
-\end{equation}
-over $\chi_{A,A'}\in \mathcal S_{A,A'}$ for every pair of rows. For each $\mathbf c$ the inner sum is already the value of a clique on the rows, except that two rows share a tuple instead of a label. The column cut gives the same with rows and columns exchanged: columns $B<B'$ share the labels of their horizontal pairs and the messages $m_R\in\Lambda_{\le}(H_R-k_R/2)$ of their rectangles, with the first multiset of $m_R$ sent from $B$ to $B'$; the factors are $\Psi_R=[z^{-k_R-c_R}]\Nup(x,u;m_R)$ in the left column and $\Psi_R=[z^{c_R}]\Ndown(y,v;m_R)$ in the right.
+Each piece $\Pi_{k_R}$ factors through messages $m_R=(\eta_R,\zeta_R)$ of weight at most $H_R+k_R/2$ (\cref{cor:cuts}). So two rows $A<A'$ share a bundle $\chi_{A,A'}$: a label $\lambda$ for the vertical pair in each of the $g$ columns, and a message $m_R$ for each of the $\binom g2$ rectangles on the two rows. The bundle is allowed if each label has exactly the budget of its pair and each message weighs at most $H_R+k_R/2$.
 
-To apply the construction again, we encode each tuple as one label of exact weight and account for the increase in weight. Put $L=1+g+\binom g2$, one residue modulo $L$ for each entry of a tuple and the residue $0$ for padding. Between rows $A<A'$, number the vertical pairs by their columns and then the rectangles by their pairs of columns in lexicographic order, as streams $\nu=1,\dots,L-1$, and let a request of type $i$ in stream $\nu$ become a packed request of type $Li+\nu$, in the same direction. Its weight satisfies
+With the grades, splits and bundles fixed, every remaining factor involves the copies of a single row. Write $\chi_A$ for the bundles that row $A$ shares with the other rows. The contribution of row $A$ is
+\begin{equation}\label{eq:table}
+\Xi_A(\chi_A)=\sum_\xi\ \prod_BT_{(A,B)}(\xi_{(A,B)})\cdot\prod_{\text{horizontal}}[\text{copies agree}]\cdot\prod_{\text{vertical}}[\text{copy}=\lambda]\cdot\prod_R\Psi_R,
+\end{equation}
+where $\xi$ runs over the copies held in row $A$, each in the label set of its pair. A vertical test compares a copy with the label $\lambda$ that $\chi_A$ gives its pair. There is one factor $\Psi_R$ for each rectangle with $A$ among its rows, with its message from $\chi_A$ and its views from $\xi$: it is $\Nup_{k_R-c_R}(x,y;m_R)$ if $A$ is the upper row and $\Ndown_{c_R}(u,v;m_R)$ if $A$ is the lower one. Summing the copies row by row, the part of $Z(\mathcal C)$ with grades and splits $\iota$ is
+\begin{equation}\label{eq:rowsum}
+\sum_{(\chi_{A,A'})_{A<A'}}\ \prod_A\Xi_A(\chi_A),
+\end{equation}
+over allowed bundles, where $\Xi_A$ depends on $\iota$ as well. This is already the value of a clique on the rows, except that two rows share a bundle where a clique's nodes share a label. The column cut gives the same with rows and columns exchanged. Two columns $B<B'$ share the labels of their horizontal pairs and messages of weight at most $H_R-k_R/2$, with $\eta_R$ sent from $B$ to $B'$, and $\Psi_R$ is $\Nup_{-k_R-c_R}(x,u;m_R)$ in the left column and $\Ndown_{c_R}(y,v;m_R)$ in the right.
+
+To repeat the construction, we pack each bundle into one label. Packing multiplies weights by the number of entries in a bundle, and one message per rectangle keeps that number small. Put $L=1+g+\binom g2$, one residue modulo $L$ for each entry and the residue $0$ for padding. Number the entries of the bundle of rows $A<A'$ by $\nu=1,\dots,L-1$, first the vertical pairs by their columns and then the rectangles by their pairs of columns. A request of type $i$ in entry $\nu$ becomes a request of type $Li+\nu$, in the same direction, of weight
 \begin{equation}\label{eq:pack}
 Li+\nu+1\le L(i+1).
 \end{equation}
-The downward multiset of the new label packs the first multisets of the labels $\lambda$ and the multisets $\eta_R$, and the upward multiset packs their second multisets and the multisets $\zeta_R$; requests of type $0$ in the downward multiset pad the label up to its budget. A label is valid if its only requests of type divisible by $L$ are padding. A valid label is unpacked by removing the padding and dividing every other type by $L$, with quotient $i$ and remainder $\nu$. So the valid labels of a given weight correspond one-to-one to the tuples whose packed requests weigh at most that weight. By~\eqref{eq:pack}, the row budgets and column budgets
+The downward multiset of the packed label holds the first multisets of the labels and the multisets $\eta_R$, the upward one their second multisets and the $\zeta_R$, and requests of type $0$ pad the downward multiset up to the budget. A label is valid if its only requests of type divisible by $L$ are the padding, of type $0$ in the downward multiset. It is unpacked by removing the padding and dividing every other type by $L$, with quotient $i$ and remainder $\nu$, so the valid labels of a given weight correspond one-to-one to the bundles whose packed requests weigh at most that weight. By~\eqref{eq:pack}, the row and column budgets
 \begin{align*}
 a^\row_{A,A'}&=L\Bigl(\sum_Ba_{(A,B),(A',B)}+\sum_{B<B'}\bigl(H_R+k_R/2\bigr)\Bigr),\\
 a^\col_{B,B'}&=L\Bigl(\sum_Aa_{(A,B),(A,B')}+\sum_{A<A'}\bigl(H_R-k_R/2\bigr)\Bigr)
 \end{align*}
-leave room for every tuple of $\mathcal S_{A,A'}$ and of its column counterpart. They depend only on the grades.
+leave room for every allowed bundle, and they depend only on the grades.
 
-We orient the whole clique by rows or by columns, comparing the two potentials.
+We orient the whole clique by rows or by columns, whichever gives the smaller potential. In the one-bit crossing of \cref{sec:pieces}, only one orientation halves the potential. Take a $2\times2$ grid with a one-bit label on each diagonal and budget zero on the sides, so that $H=2$ and the potential is $(4-1)^2(1+1)=18$. At grade $2$ the row message has budget~$3$ and the column message budget~$1$. Packing uses $L=4$, so the row merge gives potential $12$ and the column merge $4$, and only the column merge gets below $9$. At grade $-2$ the budgets swap. The next lemma shows that for all grades one of the two merges halves the potential.
 
 \begin{lemma}\label{lem:energy}
 For every choice $\iota$, let $\Phi_\row$ and $\Phi_\col$ be the potentials of cliques with name length $h/2$ and the budgets $a^\row$ and $a^\col$. Then $\Phi_\row+\Phi_\col\le \Phi(\mathcal C)$.
@@ -657,47 +612,43 @@ A clique with name length $h/2$ has $g$ nodes. Every vertical pair and every rec
 because every pair is straight or a diagonal of exactly one rectangle. Finally $2L=g^2+g+2\le(g+1)^2$, and $(g-1)^2(g+1)^2=(q-1)^2$.
 \end{proof}
 
-Without pieces, two rows would share $g^2$ labels, and packing would use $L_0=g^2+1$. The same calculation gives only $\Phi_\row+\Phi_\col\le2\Phi$, since $L_0\le(g+1)^2$. The pieces replace each rectangle's two labels by one message, reducing the packing factor to $L=1+g+\binom g2$, asymptotically half as large, while their budgets across the two orientations still add to $2H_R$. This gives the uniform halving of the potential.
+Without pieces, two rows would share their $g$ vertical labels and both diagonal labels of each of their $\binom g2$ rectangles, packing would use $g^2+1$ residues, and the same calculation would give only $\Phi_\row+\Phi_\col\le2\Phi$. With pieces, each rectangle sends one message in place of its two labels, which halves the packing factor asymptotically, while the budgets of the two orientations still add to $2H_R$.
 
-With the budgets fixed, we must define the merged tables so that packing preserves the clique value. Fix a choice $\iota$. The row clique $\mathcal C^\row_\iota$ has name length $h/2$, the rows as nodes, and budgets $a^\row$. Its table at row $A$ is $0$ if one of its labels is invalid, and otherwise the sum~\eqref{eq:table} at the tuples $\chi_A$ unpacked from its labels, with every factor $\Psi_R$ multiplied by the weight test $[\wt m_R\le H_R+k_R/2]$. On tuples in $\mathcal S_{A,A'}$ this is $\Xi^{\mathbf c}_A(\chi_A)$, and outside them it vanishes: a vertical label of the wrong weight fails its test against every copy, which has the exact weight of its pair, and a heavier message fails its weight test.
-
-The weight tests do not change the clique value: for a heavier message, the product of its two coefficients already vanishes by \cref{lem:rowcut}, although either coefficient alone may be nonzero. Including the tests makes each table vanish outside the prescribed tuple sets and bounds the message weights passed to the coefficient formulas (\cref{lem:paths}). The column clique $\mathcal C^\col_\iota$ is built in the same way from the column cut, with nodes the columns and budgets $a^\col$.
+Now fix $\iota$ and build the merged tables. The row clique $\mathcal C^\row_\iota$ has the rows as nodes, name length $h/2$ and budgets $a^\row$. Its table at row $A$ is $0$ if one of its labels is invalid. Otherwise it is $\Xi_A$ at the bundles unpacked from its labels, with every factor $\Psi_R$ multiplied by the weight test $[\wt m_R\le H_R+k_R/2]$. On allowed bundles this is $\Xi_A$, and on the others it vanishes, because a vertical label of the wrong weight fails its test against every copy and a heavier message fails its weight test. The weight tests also bound the weights passed to \cref{lem:transport}. The column clique $\mathcal C^\col_\iota$ is built in the same way from the column cut.
 
 \begin{lemma}\label{lem:merge}
 Let $\mathcal C$ be a clique with even name length $h\ge2$, and let $o$ assign an orientation in $\{\row,\col\}$ to every list of grades. Then
 \[
 Z(\mathcal C)=\sum_\iota Z\bigl(\mathcal C^{o(\iota)}_\iota\bigr),
 \]
-where $o(\iota)$ is the orientation of the grades of $\iota$. An entry of a table of $\mathcal C^{o(\iota)}_\iota$ is a sum, over the copies held in one row or column, of a product of entries of tables of $\mathcal C$, equality tests, weight tests, and coefficients of the factors $\Nup$ and $\Ndown$.
+where $o(\iota)$ is the orientation of the grades of $\iota$. An entry of a table of $\mathcal C^{o(\iota)}_\iota$ is a sum, over the copies held in one row or column, of a product of entries of tables of $\mathcal C$, equality tests, weight tests, and signed counts $\Nup_c$ and $\Ndown_c$.
 \end{lemma}
 
 \begin{proof}
-Suppose $o(\mathbf k)=\row$, and fix the splits $\mathbf c$ of a choice $\iota$ with grades $\mathbf k$. A term of $Z(\mathcal C^\row_\iota)$ assigns a label to every pair of rows, and its tables vanish unless every label is valid and unpacks into $\mathcal S_{A,A'}$. On these labels, unpacking is a bijection onto $\prod_{A<A'}\mathcal S_{A,A'}$, and the tables are the factors $\Xi^{\mathbf c}_A$. So $Z(\mathcal C^\row_\iota)$ is the inner sum of~\eqref{eq:rowsum}, and summing over the splits gives $Z_{\mathbf k}$. The case $o(\mathbf k)=\col$ is the same with the column cut. Summing over $\mathbf k$ gives $Z(\mathcal C)$.
+Fix grades with orientation $\row$, and splits that complete them to a choice $\iota$. A term of $Z(\mathcal C^\row_\iota)$ assigns a label to every pair of rows, and its tables vanish unless every label is valid and unpacks to an allowed bundle. On these labels unpacking is a bijection onto the allowed bundles, and the tables are the factors $\Xi_A$. So $Z(\mathcal C^\row_\iota)$ is the sum~\eqref{eq:rowsum}, and summing over the splits gives the part of $Z(\mathcal C)$ with these grades. Grades with orientation $\col$ are handled in the same way with the column cut, and summing over all grades gives $Z(\mathcal C)$.
 \end{proof}
 
-The orientation is chosen once for each list of grades, after all the pieces are fixed. It cannot be chosen rectangle by rectangle, since a term must become a clique on rows or a clique on columns as a whole, and it cannot depend on the splits, since the two cuts reach the same piece only after the sum over the splits (the example after \cref{cor:cuts}). The budgets of $\mathcal C^{o(\iota)}_\iota$ depend only on the grades of $\iota$ and the budgets of $\mathcal C$, never on the splits or the tables. With the orientation of smaller potential for each list of grades, \cref{lem:energy} gives
+The two candidate potentials depend only on the grades and the parent budgets, so the cheaper orientation is known before the splits, as \cref{lem:merge} requires. By \cref{lem:energy},
 \[
 \Phi\bigl(\mathcal C^{o(\iota)}_\iota\bigr)\le\tfrac12\Phi(\mathcal C),\qquad\text{hence}\qquad\frac{\Phi(\mathcal C^{o(\iota)}_\iota)}{h/2}\le\frac{\Phi(\mathcal C)}h.
 \]
 
 \subsection{Unfolding the recursion}\label{sec:formula}
 
-By \cref{lem:merge}, a clique value is a sum of merged clique values, and a merged table entry is a sum, over the copies in one row or column, of products of old entries, tests and coefficients. Whenever a sum ranges over labels, its index contains their codes from \cref{lem:codes}. The weight budgets bound the lengths of these codes, and the merges control the budgets (\cref{lem:paths}).
+We start from the clique $\mathcal C_0$ of \cref{lem:top} and apply \cref{lem:merge} with name lengths $h_*,h_*/2,\dots,2$, choosing for each list of grades the orientation of smaller potential, and the rows in case of a tie. Put $\Phi_*=\Phi(\mathcal C_0)$. Every budget of every clique below is at most its potential, and so at most $\Phi_*$, since the potential only decreases (\cref{lem:energy}). Every grade and split is an integer of absolute value at most $6\Phi_*$, which we write in a field of fixed length $O(\log s)$; since $\Phi_*\le s^3$ for large $s$ by \cref{lem:top}(a), fields of $3\lceil\log s\rceil+5$ bits suffice.
 
-We start from the clique $\mathcal C_0$ of \cref{lem:top} and apply \cref{lem:merge} with name lengths $h_*,h_*/2,\dots,2$, choosing for each list of grades the orientation of smaller potential, and the rows in case of a tie. Put $\Phi_*=\Phi(\mathcal C_0)$. Every budget of every clique below is at most its potential, and so at most $\Phi_*$. Every grade and split is an integer of absolute value at most $6\Phi_*$, which we write in a field of fixed length $O(\log s)$; since $\Phi_*\le s^3$ for large $s$ by \cref{lem:top}(a), fields of $3\lceil\log s\rceil+5$ bits suffice.
-
-The recursion unfolds into a formula in the sense of \cref{def:formula}, with the following nodes.
+The recursion unfolds into a formula in the sense of \cref{def:formula}, whose sums over labels are indexed by the codes of \cref{lem:codes}. Its nodes are as follows.
 \begin{itemize}[itemsep=1pt]
 \item The value of a clique with name length $h\ge2$ is a sum node over the choices $\iota$, written as two fields for each rectangle in a fixed order. The child for $\iota$ is the formula for the value of $\mathcal C^{o(\iota)}_\iota$, and strings that name no choice lead to the leaf $0$.
 \item The value of a clique with name length $1$, which has two nodes and one pair, is a sum node over the code of the label of that pair (\cref{lem:codes}), above a product node over its two nodes, whose children are the formulas for the two table entries. Strings that are not codes of labels of the right weight lead to the leaf $0$.
-\item An entry of a table of a clique produced by a merge is the leaf $0$ if one of its labels is not valid. Otherwise it is a sum node over the codes of the copies in $\xi$ above a product node over the factors of~\eqref{eq:table}, with $1$ at unused indices; strings that are not codes of labels of the right weights lead to the leaf $0$. The copies in $\xi$ are listed by their nodes and then by their partners, and the factors in a fixed order. A factor is the formula for an entry of a table of the parent clique, at the argument $\xi_v$; a leaf, for an equality test; or, for a factor $\Psi_R$, the leaf $0$ if the message fails the weight test and otherwise the formula of \cref{lem:transport} for the coefficient.
+\item An entry of a table of a clique produced by a merge is the leaf $0$ if one of its labels is not valid. Otherwise it is a sum node over the codes of the copies in $\xi$ above a product node over the factors of~\eqref{eq:table}, with $1$ at unused indices; strings that are not codes of labels of the right weights lead to the leaf $0$. The copies in $\xi$ are listed by their nodes and then by their partners, and the factors in a fixed order. A factor is the formula for an entry of a table of the parent clique, at the argument $\xi_v$; a leaf, for an equality test; or, for a factor $\Psi_R$, the leaf $0$ if the message fails the weight test and otherwise the formula of \cref{lem:transport} for the signed count.
 \item An entry of a table of $\mathcal C_0$ is a product node whose children are leaves, as in \cref{lem:top}(b).
 \end{itemize}
-By \cref{lem:merge,lem:top}, the root has the value $Z(G)$. A table entry refers only to entries of the parent clique, never to the value of a clique, so every root-to-leaf path is V-shaped (\cref{fig:path}). It descends through the choices at name lengths $h_*,h_*/2,\dots,2$, sums over the last label at name length $1$, and climbs through one chain of table entries. It may end in the recursion of \cref{lem:transport}.
+By \cref{lem:merge,lem:top}, the root has the value $Z(G)$. A table entry refers only to entries of the parent clique. So every root-to-leaf path descends through the choices of pieces, sums over the last label, and climbs back through one chain of table entries, possibly into the recursion of \cref{lem:transport}.
 
 \subsection{Index lengths along a path}\label{sec:indexlengths}
 
-The potential limits the size of each label, but the evaluator holds several indices at once. We must bound their total cost along a path. We estimate the clique-value and table-entry parts separately, then account for the possible coefficient recursion at the end.
+The potential limits the size of each label, but the evaluator holds several indices at once, so we bound their total along a path.
 
 \begin{lemma}\label{lem:paths}
 Put $F=s/\sqrt{h_*}$. Every clique with name length $h$ in the formula has potential at most $\Phi_*h/h_*$, and for every $\ell=O(\log s)$ the formula has $\ell$-cost $O(F)$.
@@ -706,7 +657,7 @@ Put $F=s/\sqrt{h_*}$. Every clique with name length $h$ in the formula has poten
 \begin{proof}
 The bound on the potential follows from $\Phi(\mathcal C')/(h/2)\le\Phi(\mathcal C)/h$ at every merge, by induction from $\mathcal C_0$. With $\Phi_*=O(s^2)$ it gives $\sqrt\Phi=O(F\sqrt h)$ at name length $h$, and every budget is at most $\Phi/(q-1)^2$.
 
-Consider the downward phase of a path first. It has one sum node over the choices for each name length $h=h_*,\dots,2$. There are fewer than $q^2\le q_*^2$ rectangles, each with two fields of $O(\log s)$ bits, so these indices have $O(q_*^2\log s\log h_*)$ bits together, which is $o(F)$ because $q_*^2\le s^{2/3}$. The sum node at name length $1$ ranges over the codes of one label of weight $\Phi\le\Phi_*/h_*$, of $O(\sqrt{\Phi_*/h_*})=O(F)$ bits.
+The downward phase of a path has one sum node over the choices for each name length $h=h_*,\dots,2$. There are fewer than $q^2\le q_*^2$ rectangles, each with two fields of $O(\log s)$ bits, so these indices have $O(q_*^2\log s\log h_*)$ bits together, which is $o(F)$ because $q_*^2\le s^{2/3}$. The sum node at name length $1$ ranges over the codes of one label of weight $\Phi\le\Phi_*/h_*$, of $O(\sqrt{\Phi_*/h_*})=O(F)$ bits.
 
 In the upward phase, a table entry of a clique produced from a parent with name length $h\ge2$ sums over the copies held in one row or column of the parent. That row or column has $g=2^{h/2}$ old nodes and fewer than $g^3$ copies. Each pair holds at most two of these copies, so their budgets add up to at most $2\Phi/(q-1)^2\le8\Phi/q^2$, and by \cref{lem:codes} and Cauchy--Schwarz the index has at most
 \[
@@ -714,39 +665,39 @@ In the upward phase, a table entry of a clique produced from a parent with name 
 \]
 bits, because $h^{3/2}2^{-h/4}$ is bounded. At most one such entry is open for each power of two $h$ with $2\le h\le h_*$, and $\sum_h1/h<1$ over these $h$, so together they have $O(F)$ bits.
 
-Finally, the path may end in the recursion for a coefficient of $\Nup$ or $\Ndown$ inside a table entry from a parent with name length $h$. The weight test has then passed, so the weight in \cref{lem:transport} is $W\le H+\wt m\le3H\le24\Phi/q^2$, and the recursion adds $O(\sqrt W+\log^2s)=O(F)$ bits. It remains to charge $\ell$ for every inner node and $\ell w$ for every product node of index length $w$. A path has $O(\log h_*)$ inner nodes outside the recursion and $O(\log s)$ inside it. The product nodes of the table entries have indices of $O(h)$ bits, $O(\log s)$ over all name lengths, and those of the recursion have index length $2$. An entry of $\mathcal C_0$ is a product over the vertices and edges of a group, with an index of $O(\log s)$ bits because $G$ has $s^{O(1)}$ vertices (\cref{def:access}). So these charges add $O(\ell\log s)=O(\log^2s)=o(F)$.
+Finally, the path may end in the recursion for a signed count $\Nup_c$ or $\Ndown_c$ inside a table entry from a parent with name length $h$. The weight test has then passed, so the weight in \cref{lem:transport} is $W\le H+\wt m\le3H\le24\Phi/q^2$, and the recursion adds $O(\sqrt W+\log^2s)=O(F)$ bits. The charges are $\ell$ for every inner node and $\ell w$ for every product node of index length $w$. A path has $O(\log h_*)$ inner nodes outside the recursion and $O(\log s)$ inside it. The product nodes of the table entries have indices of $O(h)$ bits, $O(\log s)$ over all name lengths. Those of the recursion have index length $2$. An entry of $\mathcal C_0$ has an index of $O(\log s)$ bits, since $G$ has $s^{O(1)}$ vertices (\cref{def:access}). So these charges add $O(\ell\log s)=O(\log^2s)=o(F)$.
 \end{proof}
 
 \subsection{Proof of \texorpdfstring{\cref{thm:counting}}{the counting theorem}}
 
-The path bound controls the evaluator's stack. To apply \cref{lem:formula}, we must also recover each addressed node in $O(F)$ space. Given an address, a machine follows it from the root and computes the budgets of the cliques along the path, the offsets of codes inside $\xi$ and the orientations, which depend only on these budgets and the chosen grades. The leaves are evaluated with \cref{lem:codes,lem:top} and the packing map~\eqref{eq:pack}, and the coefficients with \cref{lem:transport}. The proof of the following lemma, in Appendix~\ref{app:proofs}, keeps the budget arrays of the $O(\log h_*)$ cliques on the path and reads labels and messages inside packed labels on demand.
+\Cref{lem:paths} bounds the evaluator's stack. To apply \cref{lem:formula}, we must also recover each addressed node in $O(F)$ space. Given an address, a machine follows it from the root and computes the budgets of the cliques along the path, the offsets of codes inside $\xi$ and the orientations, which depend only on these budgets and the chosen grades. The leaves are evaluated with \cref{lem:codes,lem:top} and the packing map~\eqref{eq:pack}, and the signed counts with \cref{lem:transport}. The proof of the following lemma, in Appendix~\ref{app:proofs}, keeps the budget arrays of the $O(\log h_*)$ cliques on the path and reads labels and messages inside packed labels on demand.
 
 \begin{lemma}\label{lem:explicit}
 The formula is $S$-explicit for some $S=O(F)$.
 \end{lemma}
 
 \begin{proof}[Proof of \cref{thm:counting}]
-By \cref{def:access}, $0\le Z(G)<2^{s^{A_1}}$ for a constant $A_1$, so bit $j$ of $Z(G)$ is $0$ for $j\ge s^{A_1}$, which the machine detects in space $O(\log s)$. For $j<s^{A_1}$, take $\ell=\lceil A_2\log s\rceil$ for a constant $A_2$ such that $j$ and every index length of the formula are below $2^\ell$. By \cref{lem:paths,lem:explicit}, the formula has $\ell$-cost $O(F)$ and is $S$-explicit with $S=O(F)$; its leaves have absolute value at most $s^{O(1)}$, and the input has length $s^{O(1)}$. So \cref{lem:formula} computes bit $j$ in space $O(F)$ and time $2^{O(F)}$, and $F=O(s/\sqrt{\log s})$.
+By \cref{def:access}, $0\le Z(G)<2^{s^{O(1)}}$, so bit $j$ of $Z(G)$ is $0$ once $j$ exceeds a polynomial in $s$, which the machine detects in space $O(\log s)$. For smaller $j$, take $\ell=O(\log s)$ such that $j$ and every index length of the formula are below $2^\ell$. By \cref{lem:paths,lem:explicit}, the formula has $\ell$-cost $O(F)$ and is $S$-explicit with $S=O(F)$; its leaves have absolute value at most $s^{O(1)}$, and the input has length $s^{O(1)}$. So \cref{lem:formula} computes bit $j$ in space $O(F)$ and time $2^{O(F)}$, and $F=O(s/\sqrt{\log s})$.
 \end{proof}
 
 \section{Counting classes and satisfiability}\label{sec:consequences}
 
-Computing the bits of an exact count allows threshold, parity, modular and equality tests. The distinction between choice strings and computations now matters: probabilistic acceptance uses choice strings of a fixed length, while the other counting classes below count computations.
+With every bit of an exact count in hand, the simulator can test thresholds, parities, residues and equalities. Probabilistic acceptance counts choice strings of a fixed length, and the other classes below count computations.
 
-A probabilistic machine is a nondeterministic machine that flips a fair coin at each step with two applicable transitions. If all its computations halt within $\bar t$ steps, it accepts $x$ with probability $2^{-\bar t}$ times the number of accepting choice strings in $\{0,1\}^{\bar t}$. A language $\mathcal L$ is in $\PPTIME[t]$ if a probabilistic machine with running time $O(t)$ accepts exactly the members of $\mathcal L$ with probability above $1/2$, and in $\BPTIME[t]$ if moreover the error is at most $1/3$ on every input.
+A probabilistic machine is a nondeterministic machine that flips a fair coin at each step to choose its transition function. If all its computations halt within $\bar t$ steps, it accepts $x$ with probability $2^{-\bar t}$ times the number of accepting choice strings in $\{0,1\}^{\bar t}$. A language $\mathcal L$ is in $\PPTIME[t]$ if a probabilistic machine with running time $O(t)$ accepts exactly the members of $\mathcal L$ with probability above $1/2$, and in $\BPTIME[t]$ if moreover the error is at most $1/3$ on every input.
 
-A language $\mathcal L$ is in $\ParTIME[t]$, $\ModTIME[t]$ or $\CeqTIME[t]$ if a nondeterministic machine with running time $O(t)$, all of whose computations halt, has on input $x$ a number of accepting computations that is odd, nonzero modulo $q$, or equal to its number of rejecting computations, respectively, exactly when $x\in\mathcal L$. The five classes just defined are the time-bounded versions of $\mathsf{PP}$ and $\mathsf{BPP}$~\cite{Gil77}, $\oplus\mathsf P$~\cite{PZ83}, $\mathsf{Mod}_q\mathsf P$~\cite{BG92} and $\mathsf C_=\mathsf P$~\cite{Wag86}.
+A language $\mathcal L$ is in $\ParTIME[t]$, $\ModTIME[t]$ or $\CeqTIME[t]$ if, for some nondeterministic machine with running time $O(t)$ whose computations all halt, $x\in\mathcal L$ exactly when the number of accepting computations on $x$ is odd, nonzero modulo $q$, or equal to the number of rejecting ones, respectively. The five classes just defined are the time-bounded versions of $\mathsf{PP}$ and $\mathsf{BPP}$~\cite{Gil77}, $\oplus\mathsf P$~\cite{PZ83}, $\mathsf{Mod}_q\mathsf P$~\cite{BG92} and $\mathsf C_=\mathsf P$~\cite{Wag86}.
 
 \begin{theorem}\label{thm:counting-classes}
 For every $t(n)\ge n$, $\PPTIME[t]\subseteq\SPACE[t/\sqrt{\log t}\,]$, and hence $\BPTIME[t]\subseteq\SPACE[t/\sqrt{\log t}\,]$. The same holds for $\CeqTIME[t]$, $\ParTIME[t]$, and $\ModTIME[t]$ for fixed $q$. The simulating machines run in time $2^{O(t/\sqrt{\log t})}$.
 \end{theorem}
 
 \begin{proof}
-Find, as in the proof of \cref{thm:transfer}, the first clock $u$ at which no computation is running at step $\bar u$. Let $N_{\mathrm{ch}}$ be the number of accepting choice strings of length $\bar u$, and $N_{\acc}$ and $N_{\mathrm{rej}}$ the numbers of accepting and rejecting computations. The rejecting computations of $\mathcal M$ are the accepting ones of $\mathcal M$ with its accepting and rejecting states exchanged, so by \cref{lem:block}(c,d) each of the three counts is a sum, over the strings $\pi$ of $|\pi|=O(u/\log u)$ bits, of network values, and each is at most $2^{2u}$.
+Find, as in the proof of \cref{thm:transfer}, the first clock $T$ at which no computation is running at step $\bar T$. Let $N_{\mathrm{ch}}$ be the number of accepting choice strings of length $\bar T$, and $N_{\acc}$ and $N_{\mathrm{rej}}$ the numbers of accepting and rejecting computations. The rejecting computations of $\mathcal M$ are the accepting ones of $\mathcal M$ with its accepting and rejecting states exchanged, so by \cref{lem:block}(c,d) each of the three counts is a sum, over the strings $\pi$ of $|\pi|=O(T/\log T)$ bits, of network values, and each is at most $2^{2T}$.
 
-A bit of such a sum is computed from the bits of its summands one binary column at a time. At column $i$ the simulator adds bit $i$ of every summand to an incoming carry $\gamma_i$, outputs the parity, and passes on $\gamma_{i+1}=\lfloor(\sum_\pi\mathrm{bit}_i+\gamma_i)/2\rfloor$. Since $\gamma_0=0$ and $\gamma_{i+1}\le(2^{|\pi|}+\gamma_i)/2$, every carry is at most $2^{|\pi|}$. So the current string, column and carry take $O(u/\log u)$ bits beyond the space of \cref{thm:counting}.
+A bit of such a sum is computed from the bits of its summands one binary column at a time. At column $i$ the simulator adds bit $i$ of every summand to an incoming carry $\gamma_i$, outputs the parity, and passes on $\gamma_{i+1}=\lfloor(\sum_\pi\mathrm{bit}_i+\gamma_i)/2\rfloor$. Since $\gamma_0=0$ and $\gamma_{i+1}\le(2^{|\pi|}+\gamma_i)/2$, every carry is at most $2^{|\pi|}$. So the current string, column and carry take $O(T/\log T)$ bits beyond the space of \cref{thm:counting}.
 
-The tests themselves are short. For $\PPTIME$, the machine tests $N_{\mathrm{ch}}>2^{\bar u-1}$ by scanning the bits of $N_{\mathrm{ch}}$ from the top; this also handles $\BPTIME$. For $\ParTIME$, it tests whether the lowest bit of $N_{\acc}$ is $1$. For $\ModTIME$, it tests $N_{\acc}\not\equiv0\pmod q$, accumulating the residue from the highest of the $2u$ bits down with $O(\log q)$ bits of state. For $\CeqTIME$, it compares $N_{\acc}$ and $N_{\mathrm{rej}}$ bit by bit. Everything fits in space $O(u/\sqrt{\log u})$, hence in time $2^{O(u/\sqrt{\log u})}$, and $u=O(t(|x|))$.
+The tests themselves are short. For $\PPTIME$, the machine tests $N_{\mathrm{ch}}>2^{\bar T-1}$ by scanning the bits of $N_{\mathrm{ch}}$ from the top; this also handles $\BPTIME$. For $\ParTIME$, it tests whether the lowest bit of $N_{\acc}$ is $1$. For $\ModTIME$, it tests $N_{\acc}\not\equiv0\pmod q$, accumulating the residue from the highest of the $2T$ bits down with $O(\log q)$ bits of state. For $\CeqTIME$, it compares $N_{\acc}$ and $N_{\mathrm{rej}}$ bit by bit. Everything fits in space $O(T/\sqrt{\log T})$, hence in time $2^{O(T/\sqrt{\log T})}$, and $T=O(t(|x|))$.
 \end{proof}
 
 \Cref{thm:counting} also gives a small-space version of the counting algorithms of~\cite{Ope26,Ant26}.
@@ -763,9 +714,9 @@ There are at most $3m$ edges to clauses and at most $3m$ edges on paths, every d
 
 \section{Limits and open problems}\label{sec:discussion}
 
-Our simulation computes exact counts, so a stronger space bound would give a faster counting algorithm. By \cref{cor:3sat}, for $D(s)\ge\log s$, a $D(s)$-space evaluator for networks with logspace access counts the satisfying assignments of $3$-CNF formulas with $m$ clauses in time $2^{O(D(O(m)))}$. Bounds $D(s)=s/\log s$ or $s^{1-\varepsilon}$ would therefore improve the known $2^{O(m/\sqrt{\log m})}$ counting time~\cite{Ope26,Ant26}. This limitation is specific to counting: Williams's simulation of deterministic time achieves a polynomial space saving without computing acceptance counts~\cite{Wil25}. Counting also places $\PPTIME[t]$ in the same space as $\NTIME[t]$ (\cref{thm:counting-classes}).
+Our simulation computes exact counts, so a stronger space bound would count faster. By \cref{cor:3sat}, an evaluator for networks with logspace access in space $D(s)\ge\log s$ counts the satisfying assignments of $3$-CNF formulas with $m$ clauses in time $2^{O(D(O(m)))}$. So $D(s)=s/\log s$ or $s^{1-\varepsilon}$ would improve the known $2^{O(m/\sqrt{\log m})}$~\cite{Ope26,Ant26}. Williams's simulation of deterministic time follows a single computation and saves a polynomial factor in space~\cite{Wil25}. A nondeterministic machine has many computations, and we follow them all by counting. This ties our space bound to the speed of counting and also places $\PPTIME[t]$ in the same space as $\NTIME[t]$ (\cref{thm:counting-classes}).
 
-We next examine the crossing decomposition itself. Replacing the signed sum by OR and AND would avoid cancellation, but would also force large factorization widths. As in~\cite{Ant26}, a function $\Gamma$ factors through $e$ bits if $\Gamma(z,z')=\sum_{\theta\in\{0,1\}^e}\varphi(z,\theta)\varphi'(z',\theta)$, and over OR and AND if the same holds with $\bigvee$ and $\wedge$. Write $r_i$ and $c_i$ for the number of bits through which a piece $\Pi_i$ of the crossing of two strings factors row-wise and column-wise. The following proposition bounds the widths of Boolean pieces directly in bits; we then compare this with the weight budgets of our signed pieces.
+Cancellation keeps the pieces narrow. As in~\cite{Ant26}, a function $\Gamma$ factors through $e$ bits if $\Gamma(z,z')=\sum_{\theta\in\{0,1\}^e}\varphi(z,\theta)\varphi'(z',\theta)$, and over OR and AND if the same holds with $\bigvee$ and $\wedge$. Write $r_i$ and $c_i$ for the numbers of bits through which a piece $\Pi_i$ of the crossing of two strings factors row-wise and column-wise.
 
 \begin{proposition}\label{prop:boolean}
 Let $\Pi_1,\dots,\Pi_N\colon(\{0,1\}^\lambda)^4\to\{0,1\}$ satisfy $\bigvee_i\Pi_i=[x=v][y=u]$, and let each $\Pi_i$ factor over OR and AND through $r_i$ bits row-wise and $c_i$ bits column-wise. Then $r_i+c_i\ge4\lambda-2\log N$ for some $i$.
@@ -775,7 +726,7 @@ Let $\Pi_1,\dots,\Pi_N\colon(\{0,1\}^\lambda)^4\to\{0,1\}$ satisfy $\bigvee_i\Pi
 Each $\Pi_i$ is at most the crossing, so in both directions it is a partial permutation matrix, and some $\Pi_i$ has at least $2^{2\lambda}/N$ ones. A factorization through $e$ bits covers the ones of $\Pi_i$ by $2^e$ rectangles of ones of $\Pi_i$, and by the standard fooling-set argument~\cite{KN97} such a rectangle contains at most one nonzero entry of a partial permutation matrix. So $2^{r_i}$ and $2^{c_i}$ are at least $2^{2\lambda}/N$.
 \end{proof}
 
-So for $\log N=o(\lambda)$ some Boolean piece has $r_i^2+c_i^2\ge\frac12(r_i+c_i)^2\ge8\lambda^2-o(\lambda^2)$, four times the squared width $2\lambda^2$ of the crossing (the sum of the squared lengths of its two strings). Measured in weights rather than bits, the budgets of our pieces add up to twice the weight of the crossing. Over the integers, and for squared widths in bits, twice is the best possible when one diagonal is empty.
+The crossing has squared width $2\lambda^2$, the sum of the squared lengths of its two strings. For $\log N=o(\lambda)$, some Boolean piece has $r_i^2+c_i^2\ge\frac12(r_i+c_i)^2\ge8\lambda^2-o(\lambda^2)$, four times as much. The budgets of our signed pieces add up to twice the weight of the crossing. Over the integers, $2$ is optimal, already when one diagonal is empty.
 
 \begin{proposition}\label{prop:barrier}
 Let $\Pi_1,\dots,\Pi_N\colon\{0,1\}^a\times\{0,1\}^a\to\Z$ satisfy $\sum_i\Pi_i(x,v)=[x=v]$, and let each $\Pi_i$ factor through $r_i$ bits and through $c_i$ bits. Then $\min(r_i,c_i)\ge a-\log N$ for some $i$.
@@ -787,14 +738,14 @@ This is the crossing in which $y$ and $u$ are empty, so that both cuts separate 
 
 For $\log N=o(a)$, some piece therefore passes nearly all $a$ bits through each cut, and the sum of its squared widths is at least $2a^2-o(a^2)$, twice the squared width of the crossing to leading order. If polynomially many pieces are to keep their squared widths within a fixed multiple of the squared width of the crossing for every shape of rectangle, that multiple must be at least $2$.
 
-The barrier depends on requiring cheap pieces for every rectangle shape. In Anthropic's equal-width recursion~\cite{Ant26}, the condition is instead $r_i+c_i\le4\rho\lambda+O(\log\lambda)$. Restricting $y=u=0^\lambda$ and applying \cref{prop:barrier} gives only $\rho\ge1/2$, while the known pieces have $\rho=1/\sqrt2$. The barrier therefore leaves room for better equal-width pieces and different recursions. Anthropic relates this question to compositions of quadratic forms~\cite{Hur98,Sha00} and partition rank~\cite{Nas20}. The barrier also leaves open methods tailored to blocked computations or methods that do not count.
+The barrier concerns pieces that are narrow for every shape of rectangle. In Anthropic's equal-width recursion~\cite{Ant26} the condition is $r_i+c_i\le4\alpha\lambda+O(\log\lambda)$. Restricting $y=u=0^\lambda$ and applying \cref{prop:barrier} gives only $\alpha\ge1/2$, while Anthropic's pieces have $\alpha=1/\sqrt2$. The barrier therefore leaves room for better equal-width pieces and different recursions. Anthropic relates this question to compositions of quadratic forms~\cite{Hur98,Sha00} and partition rank~\cite{Nas20}. It also leaves open methods tailored to blocked computations and methods that follow single computations.
+
+In our proof the square root has one source. A label of weight $W$ has a code of $O(\sqrt W)$ bits because $W$ has $\exp(\Theta(\sqrt W))$ partitions, and each merge gains the factor $\sqrt2$ that this square root gives when two codes become one. The same count appears in OpenAI's contraction, where the children of a recursive call are indexed by weighted multisets of modes~\cite[(D.15)]{Ope26}. A better bound by our route would need shorter codes for labels of a given weight, or merges that save more than a factor $\sqrt2$.
 
 \begin{remark}[Relativization]\label{rem:relativize}
-In the sense of Baker, Gill and Solovay~\cite{BGS75}, \cref{thm:main} and the separation of \cref{cor:sep}(i) do not relativize. Conventions for space-bounded oracle machines differ~\cite{LL76,RST84}. Give oracle machines a query tape that counts toward space, and let $\mathsf{BSA}$ be the set of strings $\langle\mathcal M'\rangle\#x\#1^b$ such that $2^{|\langle\mathcal M'\rangle|}\le b$ and the deterministic multitape machine $\mathcal M'$ accepts $x$ in space $b$, in the sense that each of its configurations on $x$ before it accepts, given by the state, the input head position in binary and the visited work cells, has a description of at most $b$ bits. The padding lets $\langle\mathcal M'\rangle$ be decoded in space $O(b)$.
-
-A machine with this oracle that uses space $s(n)\ge\log n$ asks queries of length at most $s(n)$, and it can answer each of them in space $O(s(n))$ without the oracle, so $\SPACE^{\mathsf{BSA}}[s]=\SPACE[s]$. One query decides any language in $\SPACE[n]$ in linear time, and trying the choice strings one at a time gives $\NTIME^A[n]\subseteq\SPACE^A[n]$ for every oracle $A$. Together,
-\[\TIME^{\mathsf{BSA}}[n]=\NTIME^{\mathsf{BSA}}[n]=\SPACE^{\mathsf{BSA}}[n]=\SPACE[n].\]
-If \cref{thm:main} held relative to $\mathsf{BSA}$, then\[\SPACE[n]\subseteq\NTIME^{\mathsf{BSA}}[n]\subseteq\SPACE^{\mathsf{BSA}}[n/\sqrt{\log n}]=\SPACE[n/\sqrt{\log n}],\]contradicting the space hierarchy theorem. The same argument with $\TIME^{\mathsf{BSA}}[n]$ shows that the simulation of Hopcroft, Paul and Valiant does not relativize either. Both proofs use the locality of multitape computations, through blocking, whereas an oracle answer depends on a whole query string at once.
+In the sense of Baker, Gill and Solovay~\cite{BGS75}, \cref{thm:main} and the separation of \cref{cor:sep}(i) do not relativize. Conventions for space-bounded oracle machines differ~\cite{LL76,RST84}; ours have a query tape that counts toward space. Let $\mathsf{BSA}$ be the set of strings $\langle\mathcal M'\rangle\#x\#1^b$ such that $2^{|\langle\mathcal M'\rangle|}\le b$ and the deterministic multitape machine $\mathcal M'$ accepts $x$ in space $b$: each of its configurations on $x$ before it accepts (state, input head position in binary, visited work cells) has a description of at most $b$ bits. The padding lets $\langle\mathcal M'\rangle$ be decoded in space $O(b)$. A machine with this oracle that uses space $s(n)\ge\log n$ asks queries of length at most $s(n)$ and can answer each in space $O(s(n))$ without the oracle, so $\SPACE^{\mathsf{BSA}}[s]=\SPACE[s]$. One query decides any language in $\SPACE[n]$ in linear time, and trying the choice strings one at a time gives $\NTIME^A[n]\subseteq\SPACE^A[n]$ for every oracle $A$. Together, $\TIME^{\mathsf{BSA}}[n]=\NTIME^{\mathsf{BSA}}[n]=\SPACE^{\mathsf{BSA}}[n]=\SPACE[n]$. If \cref{thm:main} held relative to $\mathsf{BSA}$, then
+\[\SPACE[n]\subseteq\NTIME^{\mathsf{BSA}}[n]\subseteq\SPACE^{\mathsf{BSA}}[n/\sqrt{\log n}]=\SPACE[n/\sqrt{\log n}],\]
+contradicting the space hierarchy theorem. The same argument with $\TIME^{\mathsf{BSA}}[n]$ shows that the simulation of Hopcroft, Paul and Valiant does not relativize either. Both proofs use the locality of multitape computations, through blocking, whereas an oracle answer depends on a whole query string at once.
 \end{remark}
 
 The most direct open problem is whether $\NTIME[t]\subseteq\SPACE[t/\log t]$. This would match Hopcroft, Paul and Valiant and answer their question, and even $t/(\log t)^{1/2+\delta}$ for some $\delta>0$ would be new. Another is whether $\NTIME[t]\subseteq\ATIME[o(t)]$ for alternating machines with random access to the input, in analogy with $\TIME[t]\subseteq\ATIME[t/\log t]$~\cite{DT85}. Our formula has depth $O(\log t)$, but its sums have index length up to about $t/\sqrt{\log t}$, and we do not know how to evaluate it in alternating time $o(t)$.
@@ -851,13 +802,13 @@ S.~A. Cook.
 \newblock Short propositional formulas represent nondeterministic computations.
 \newblock {\em Inform.\ Process.\ Lett.}, 26(5):269--270, 1988.
 
-\bibitem[Cplx]{Cplx}
-\newblock {\em Complexitylib}: computational complexity theory in {L}ean, built on {CSLib}.
-\newblock Software, revision \href{https://github.com/cslib-community/cslib-frontier/tree/a696d7b149f95e241251ed0f575645d6468a9ccc}{\texttt{a696d7b1}} (now CSLib Frontier).
-
 \bibitem[CSL]{CSL}
 \newblock {\em CSLib}: a {L}ean library for computer science.
 \newblock Software, \url{https://github.com/leanprover/cslib}.
+
+\bibitem[CSF]{CSF}
+\newblock {\em CSLib Frontier}: the frontier formalization library for {CSLib}.
+\newblock Software, revision \href{https://github.com/cslib-community/cslib-frontier/tree/628ad018a74a0d8743a1a628125137197d7d8065}{\texttt{628ad018}}.
 
 \bibitem[dMU21]{dMU21}
 L.~de~Moura and S.~Ullrich.
@@ -893,6 +844,11 @@ J.~Hopcroft, W.~Paul, and L.~Valiant.
 J.~Hopcroft, W.~Paul, and L.~Valiant.
 \newblock On time versus space.
 \newblock {\em J.\ ACM}, 24(2):332--337, 1977.
+
+\bibitem[HR18]{HR18}
+G.~H. Hardy and S.~Ramanujan.
+\newblock Asymptotic formulae in combinatory analysis.
+\newblock {\em Proc.\ London Math.\ Soc.\ (2)}, 17:75--115, 1918.
 
 \bibitem[Hur98]{Hur98}
 A.~Hurwitz.
@@ -1025,9 +981,9 @@ S.~Zhuang.
 \section{Deferred proofs}\label{app:proofs}
 
 \begin{proof}[Proof of \cref{lem:top}]
-Put $K=q_*/2$. The nodes $\{0,1\}^{h_*}$ are split by their first bit into $K$ vertex groups and $K$ test groups. List the vertices of $G$ in the order of their names, let $\mathrm{pre}(v)$ be the number of ports of the vertices before $v$, put $D_0=\max\{1,\lceil2M/K\rceil\}$, and put $v$ into vertex group $\min\{K-1,\lfloor \mathrm{pre}(v)/D_0\rfloor\}$. Vertex group $i<K-1$ consists of vertices with $iD_0\le \mathrm{pre}(v)<(i+1)D_0$, so its number of ports $d_i$ is at most $D_0+\Delta$, since its last vertex has at most $\Delta$ ports. If the last group is nonempty, it starts at a vertex with $\mathrm{pre}(v)\ge(K-1)D_0$, so $d_{K-1}\le2M-(K-1)D_0\le D_0$. Isolated vertices are placed in the same way and have no ports.
+Put $K=q_*/2$, and split the nodes $\{0,1\}^{h_*}$ by their first bit into $K$ vertex groups and $K$ test groups. List the vertices of $G$ by name, let $\mathrm{pre}(v)$ be the number of ports of the vertices before $v$, put $D_0=\max\{1,\lceil2M/K\rceil\}$, and put $v$, isolated or not, into vertex group $\min\{K-1,\lfloor \mathrm{pre}(v)/D_0\rfloor\}$. A group $i<K-1$ consists of vertices with $iD_0\le \mathrm{pre}(v)<(i+1)D_0$, so its number of ports $d_i$ is at most $D_0+\Delta$, its last vertex having at most $\Delta$ ports; a nonempty last group starts at $\mathrm{pre}(v)\ge(K-1)D_0$, so $d_{K-1}\le2M-(K-1)D_0\le D_0$.
 
-Now subdivide every edge $e$ of $G$ by a new vertex with the function $[z_1=z_2]$ of its two ports. The bit of $e$ becomes two bits constrained to agree, so every assignment of $G$ has exactly one consistent extension, and the value does not change. For each unordered pair $\{i,j\}$ of vertex groups, including $i=j$, list the edges between groups $i$ and $j$ in the order of their names, and put the test of the edge in position $\nu\ge0$ of this list into test group $\nu\bmod K$. Each node of $\mathcal C_0$ is now a set of vertices of the subdivided network, every edge of which joins a vertex group to a test group. Let the width $b$ of the pair (vertex group $i$, test group $\tau$) be the number of half-edges between them, listed in the order of edge names and, for an edge inside group $i$, of its two endpoints; give this pair the budget $b(b+1)/2$, and every other pair the budget $0$. A vertex-group table is $0$ unless each of its labels is $\mathrm{enc}(\theta)$ for a string $\theta$ of the width of its pair, and otherwise it is the product of the functions $f_v$ of its vertices, whose arguments are read from these strings. A test-group table is likewise $0$ unless its labels encode strings of the right widths, and otherwise the product of its equality tests. Neither has a sum: no subdivided edge lies inside a group. Since $\mathrm{enc}$ is injective and the two copies of each label agree, $Z(\mathcal C_0)=Z(G)$. This proves~(b).
+Now subdivide every edge of $G$ by a new vertex with the function $[z_1=z_2]$ of its two ports; every assignment of $G$ has exactly one consistent extension, so the value stays the same. For each unordered pair $\{i,j\}$ of vertex groups, including $i=j$, list the edges between groups $i$ and $j$ in the order of their names, and put the test of the edge in position $\nu\ge0$ of this list into test group $\nu\bmod K$. Each node of $\mathcal C_0$ is now a set of vertices of the subdivided network, every edge of which joins a vertex group to a test group. The width $b$ of the pair (vertex group $i$, test group $k$) is the number of half-edges between them, listed by edge name and, for an edge inside group $i$, by endpoint. This pair gets budget $b(b+1)/2$, and every other pair budget $0$. A vertex-group table is $0$ unless each of its labels is $\mathrm{enc}(\theta)$ for a string $\theta$ of the width of its pair, and otherwise it is the product of the functions $f_v$ of its vertices, whose arguments are read from these strings. A test-group table is likewise $0$ unless its labels encode strings of the right widths, and otherwise the product of its equality tests. Neither has a sum, since every subdivided edge joins two groups. Since $\mathrm{enc}$ is injective and the two copies of each label agree, $Z(\mathcal C_0)=Z(G)$. This proves~(b).
 
 For~(a), let $m_{ij}$ be the number of edges between vertex groups $i$ and $j$. The width between vertex group $i$ and a test group is at most
 \[
@@ -1035,33 +991,33 @@ For~(a), let $m_{ij}$ be the number of edges between vertex groups $i$ and $j$. 
 \]
 since $\sum_{j\ne i}m_{ij}+2m_{ii}=d_i$. At most $K^2$ budgets are nonzero, each at most $w_{\max}^2$, so $\Phi(\mathcal C_0)\le(q_*-1)^2K^2w_{\max}^2\le(2K^2w_{\max})^2=O\bigl((M+q_*\Delta+q_*^3)^2\bigr)$, which is $O(s^2)$ because $q_*^3\le s$.
 
-For~(c), $\mathrm{pre}(v)$, the group of a vertex, the position of an edge in its list, and the number of half-edges before a given one on a pair are counts over the vertices and edges of $G$, each computed by a constant number of nested scans with counters of $O(\log s)$ bits. Parallel edges and edges inside a group are handled by the same counts. By \cref{lem:codes}, the machine checks from the code whether a label is $\mathrm{enc}(\theta)$ for a string of $b$ bits and, if so, reads $\theta_\nu$.
+For~(c), a constant number of nested scans of $G$ with counters of $O(\log s)$ bits computes $\mathrm{pre}(v)$, the group of a vertex, the position of an edge in its list, and the number of half-edges before a given one on a pair. Parallel edges and edges inside a group are handled by the same counts. By \cref{lem:codes}, the machine checks from the code whether a label is $\mathrm{enc}(\theta)$ for a string of $b$ bits and, if so, reads $\theta_\nu$.
 \end{proof}
 
 \begin{proof}[Proof of \cref{lem:transport}]
-We treat $\Nup(x,y;m)$; the factor $\Ndown(u,v;m)$ is handled by exchanging $\eta$ and $\zeta$ and using the lower rules. A source is a request of $\out_x$, $\out_y$ or $\zeta$, and a target a request of $\inn_x$, $\inn_y$ or $\eta$; each has a kind ($x$, $y$ or the message) and a type. List the sources by kind, then type, then occurrence. For a source $s$ and a target $t$ let $\omega(s,t)$ be the rule of an upper half-routing: $R_{xy}$ between kinds $x$ and $y$, the step $(1-z^2)C_{i,n}$ between kind $x$ and the message, the copy $[n=j]$ between kind $y$ and the message, and $0$ for two requests of the same kind. Then $\Nup(x,y;m)=\sum_\rho\prod_s\omega(s,\rho(s))$, over the maps $\rho$ from sources to targets that send to every kind and type of target exactly its multiplicity. Every coefficient of $\omega(s,t)$ is in $\{-1,0,1\}$ and can be computed in space $O(\log(W+2))$, and every exponent of $\omega(s,t)$ is at most $\wt s+\wt t$ in absolute value, by~\eqref{eq:metric}, since $d(i,j)+2\le(i+1)+(j+1)$.
+We treat $\Nup_c(x,y;m)$; the factor $\Ndown_c(u,v;m)$ is handled by exchanging $\eta$ and $\zeta$ and using the lower rules. A source is a request of $\out_x$, $\out_y$ or $\zeta$, and a target a request of $\inn_x$, $\inn_y$ or $\eta$; each has a kind ($x$, $y$ or the message) and a type. List the sources by kind, then type, then occurrence. An upper half-routing sends a source $p$ to a target $p'$ in one of a few ways, each with a sign and a grade: between kinds $x$ and $y$, by a step counted negatively, with or without a detour; between kind $x$ and the message, by a step counted positively, with or without a detour; between kind $y$ and the message, by a copy of grade $0$ when the types agree; and not at all between two requests of the same kind. For an integer $e$, let $\omega_e(p,p')$ be the signed count of the ways of grade $e$. It lies in $\{-1,0,1\}$ and is computable in space $O(\log(W+2))$. Since $d(i,j)+2\le(i+1)+(j+1)$ by~\eqref{eq:metric}, it vanishes unless $|e|\le\wt p+\wt p'$. Then $\Nup_c(x,y;m)$ is the sum of $\prod_p\omega_{e_p}(p,\rho(p))$ over the maps $\rho$ from sources to targets that send to every kind and type of target exactly its multiplicity, and over the grades $e_p$ that add up to $c$.
 
-For an interval $I$ of the list of sources and a multiset $\mathcal T$ of targets, let $N(I,\mathcal T)$ be the same sum restricted to them, and $W(I,\mathcal T)$ the total weight of $I$ and $\mathcal T$; so every exponent of $N(I,\mathcal T)$ is at most $W(I,\mathcal T)$ in absolute value. Given a map $\rho$ for $(I,\mathcal T)$, go through the sources of $I$ in order, adding up the weight of each source and of its target, and let $s$ be the first source at which this running sum reaches $W(I,\mathcal T)/2$. The sources before $s$ form an interval $I_1$, sent to a multiset $\mathcal T_1$ of targets, and those after it form an interval $I_2$, sent to $\mathcal T_2=\mathcal T-\mathcal T_1-t$, where $t=\rho(s)$. By the choice of $s$, $W(I_1,\mathcal T_1)<W(I,\mathcal T)/2$ and $W(I_2,\mathcal T_2)\le W(I,\mathcal T)/2$. Conversely, maps for $(I_1,\mathcal T_1)$ and $(I_2,\mathcal T_2)$ and a target $t$ for $s$ combine into exactly one map for $(I,\mathcal T)$, in which $s$ is that first source exactly when
+For an interval $I$ of the list of sources and a multiset $\mathcal T$ of targets, let $N_c(I,\mathcal T)$ be the same sum restricted to them, and $W(I,\mathcal T)$ the total weight of $I$ and $\mathcal T$; so $N_c(I,\mathcal T)=0$ unless $|c|\le W(I,\mathcal T)$. Given a map $\rho$ for $(I,\mathcal T)$, go through the sources of $I$ in order, adding up the weight of each source and of its target, and let $p$ be the first source at which this running sum reaches $W(I,\mathcal T)/2$. The sources before $p$ form an interval $I_1$, sent to a multiset $\mathcal T_1$ of targets, and those after it form an interval $I_2$, sent to $\mathcal T_2=\mathcal T-\mathcal T_1-p'$, where $p'=\rho(p)$. By the choice of $p$, $W(I_1,\mathcal T_1)<W(I,\mathcal T)/2$ and $W(I_2,\mathcal T_2)\le W(I,\mathcal T)/2$. Conversely, maps for $(I_1,\mathcal T_1)$ and $(I_2,\mathcal T_2)$ and a target $p'$ for $p$ combine into exactly one map for $(I,\mathcal T)$, in which $p$ is that first source exactly when
 \[
-W(I_1,\mathcal T_1)<W(I,\mathcal T)/2\le W(I_1,\mathcal T_1)+\wt s+\wt t.\tag{$*$}
+W(I_1,\mathcal T_1)<W(I,\mathcal T)/2\le W(I_1,\mathcal T_1)+\wt p+\wt p'.\tag{$*$}
 \]
-Since targets of the same kind and type are interchangeable, $t$ ranges over kinds and types and no multiplicity factor arises. Hence
+Targets of the same kind and type are interchangeable, so $p'$ ranges over kinds and types, with no multiplicity factor, and
 \[
-N(I,\mathcal T)=\sum_{s,t,\mathcal T_1}[(*)]\;N(I_1,\mathcal T_1)\,\omega(s,t)\,N(I_2,\mathcal T_2),
+N_c(I,\mathcal T)=\sum_{p,p',\mathcal T_1}[(*)]\sum_{c_1,c_0}N_{c_1}(I_1,\mathcal T_1)\,\omega_{c_0}(p,p')\,N_{c-c_1-c_0}(I_2,\mathcal T_2),
 \]
-with $N(\emptyset,\mathcal T)=[\mathcal T=\emptyset]$. Taking the coefficient of $z^c$ splits $c$ into the exponents $c_1,c_0,c-c_1-c_0$ of the three factors, of which the first two are at most $W(I,\mathcal T)$ in absolute value.
+with $N_c(\emptyset,\mathcal T)=[\mathcal T=\emptyset][c=0]$. The grade $c$ splits into the grades $c_1$, $c_0$ and $c-c_1-c_0$ of the three parts, and only $|c_1|,|c_0|\le W(I,\mathcal T)$ contribute.
 
-This is a formula. At a subproblem $(I,\mathcal T,c)$ of weight $W'$ there is a sum node over $(s,t,\mathcal T_1,c_1,c_0)$ above a product node with index length $2$, whose children are the two subproblems, the leaf $[z^{c_0}]\omega(s,t)$ and the leaf $1$. Index tuples that violate a condition lead to the leaf $0$, a subproblem with $|c|>W'$ is the leaf $0$, and a subproblem with $I=\emptyset$ is the leaf $[\mathcal T=\emptyset][c=0]$. The sum index has fields of $O(\log(W+2))$ bits for $s$, $t$, $c_1$ and $c_0$ and, by \cref{lem:codes}, a field of $w(W')$ bits for the targets of each kind in $\mathcal T_1$, so it takes $O(\sqrt{W'}+\log(W+2))$ bits. The weight at least halves at every level, and a nonempty subproblem has weight at least $1$, so the recursion has at most $\log(W+1)+2$ levels, each a sum node above a product node of index length $2$, and the $\ell$-cost is at most
+This is a formula. At a subproblem $(I,\mathcal T,c)$ of weight $W'$ there is a sum node over $(p,p',\mathcal T_1,c_1,c_0)$ above a product node with index length $2$, whose children are the two subproblems, the leaf $\omega_{c_0}(p,p')$ and the leaf $1$. Index tuples that violate a condition lead to the leaf $0$, a subproblem with $|c|>W'$ is the leaf $0$, and a subproblem with $I=\emptyset$ is the leaf $[\mathcal T=\emptyset][c=0]$. The sum index has fields of $O(\log(W+2))$ bits for $p$, $p'$, $c_1$ and $c_0$ and, by \cref{lem:codes}, a field of $\mathrm{len}(W')$ bits for the targets of each kind in $\mathcal T_1$, so it takes $O(\sqrt{W'}+\log(W+2))$ bits. The weight at least halves at every level, and a nonempty subproblem has weight at least $1$, so the recursion has at most $\log(W+1)+2$ levels, each a sum node above a product node of index length $2$, and the $\ell$-cost is at most
 \[
 \sum_{d=0}^{\lfloor\log(W+1)\rfloor+1}O\bigl(\sqrt{W/2^d}+\log(W+2)+\ell\bigr)=O\bigl(\sqrt W+(\ell+\log(W+2))\log(W+2)\bigr).
 \]
-An explicit machine follows the address from the root, keeping only the current interval and the current multiset of targets: entering the first subproblem, it reads $\mathcal T_1$ from the address, and entering the second, it writes the code of $\mathcal T_2=\mathcal T-\mathcal T_1-t$ into a second buffer and then replaces the code of $\mathcal T$ by it. It finds the kind and type of any source by scanning the codes of $x$, $y$ and $m$, checks~$(*)$ by computing weights, and evaluates the leaves with the rules. A constant number of codes of $O(\sqrt W+1)$ bits and counters of $O(\log(W+2))$ bits suffice.
+An explicit machine follows the address from the root, keeping only the current interval and multiset of targets; entering the first subproblem it reads $\mathcal T_1$ from the address, and entering the second it writes the code of $\mathcal T_2=\mathcal T-\mathcal T_1-p'$ into a second buffer and then replaces the code of $\mathcal T$ by it. It finds the kind and type of any source by scanning the codes of $x$, $y$ and $m$, checks~$(*)$ by computing weights, and evaluates the leaves with the rules. A constant number of codes of $O(\sqrt W+1)$ bits and counters of $O(\log(W+2))$ bits suffice.
 \end{proof}
 
 \begin{proof}[Proof of \cref{lem:explicit}]
-Given an address, the machine follows it from the root. While following clique values, it keeps the budget array of every clique it passes. Each array has at most $q_*^2$ numbers of $O(\log s)$ bits, for $O(q_*^2\log s\log h_*)$ bits in all. When it reaches table entries, it uses these arrays again, since an entry refers to the clique from which its table was formed. The budgets of $\mathcal C_0$ are computed by \cref{lem:top}(c). At a sum node over the choices, the machine reads the grade and split of each rectangle from the address, checks that the grade is even and that both are in range, forms the two candidate budget arrays $a^\row$ and $a^\col$ from the grades, compares the two potentials, and moves to the cheaper array. The index length of every node follows from the budget arrays: the length of a choice is the number of rectangles times the fixed field length, the length of $\xi$ is the sum of $w(a)$ over the copies in one row or column, and the length at name length $1$ is $w(a)$ for the single budget $a$. These are computed by summations with $O(\log s)$-bit counters.
+Given an address, the machine follows it from the root, keeping the budget array of every clique it passes, at most $q_*^2$ numbers of $O(\log s)$ bits each and $O(q_*^2\log s\log h_*)$ bits in all. Table entries reuse these arrays, since an entry refers to the clique from which its table was formed, and the budgets of $\mathcal C_0$ come from \cref{lem:top}(c). At a sum node over the choices, the machine reads the grade and split of each rectangle, checks that the grade is even and both are in range, forms $a^\row$ and $a^\col$ from the grades, and moves to the array of smaller potential. Index lengths follow from the budget arrays: a choice has the number of rectangles times the field length, $\xi$ has the sum of $\mathrm{len}(a)$ over the copies in one row or column, and the last label has $\mathrm{len}(a)$ for its budget $a$. These sums need only $O(\log s)$-bit counters.
 
-The argument of an old table entry is a slice of the current $\xi$, and the offsets of the codes inside $\xi$ are prefix sums of the values $w(a)$. Validity of a packed label $\tilde\lambda$ is checked by scanning its code. A label $\lambda$ or a message $m_R$ inside $\tilde\lambda$ is not written out. The machine reads it on demand by scanning the code of $\tilde\lambda$, which lists its distinct weights in increasing order, with multiplicities. To recover stream $\nu$ in one direction, it keeps the packed types congruent to $\nu$ modulo $L$ and inverts the map $i\mapsto Li+\nu$ of~\eqref{eq:pack}, preserving their order. It then computes any bit of the code of $\lambda$ or $m_R$ by regenerating the gaps and multiplicities, in space $O(\log s)$. An equality test compares two such lists entry by entry. A weight test uses \cref{lem:codes}. A leaf of $\mathcal C_0$ is evaluated in space $O(\log s)$ by \cref{lem:top}(c). Inside the recursion for a coefficient of $\Nup$ or $\Ndown$, the machine runs the explicit machine of \cref{lem:transport}, simulating its read access to the codes of the views and the message in the same way, in space $O(\sqrt W+\log^2s)=O(F)$, by the bound on $W$ in the proof of \cref{lem:paths}. Every other code it scans or writes has $O(F)$ bits too, because by that lemma every budget is at most $\Phi/(q-1)^2\le\Phi_*/h_*$. With $q_*^2\le s^{2/3}$ for the budget arrays, the total workspace is $O(F)$. All subroutines halt.
+The argument of an old table entry is a slice of the current $\xi$, at offsets that are prefix sums of the values $\mathrm{len}(a)$. The machine checks a packed label $\tilde\lambda$ for validity by scanning its code, and reads a label $\lambda$ or message $m_R$ inside it on demand. The code of $\tilde\lambda$ lists its distinct weights in increasing order, with multiplicities. To recover entry $\nu$ in one direction, the machine keeps the packed types congruent to $\nu$ modulo $L$ and inverts the map $i\mapsto Li+\nu$ of~\eqref{eq:pack}, which preserves their order. It then computes any bit of the code of $\lambda$ or $m_R$ by regenerating the gaps and multiplicities, in space $O(\log s)$. An equality test compares two such lists entry by entry. A weight test uses \cref{lem:codes}. A leaf of $\mathcal C_0$ is evaluated in space $O(\log s)$ by \cref{lem:top}(c). Inside the recursion for a signed count $\Nup_c$ or $\Ndown_c$, the machine runs the explicit machine of \cref{lem:transport}, simulating its read access to the codes of the views and the message in the same way, in space $O(\sqrt W+\log^2s)=O(F)$, by the bound on $W$ in the proof of \cref{lem:paths}. Every other code it scans or writes has $O(F)$ bits too, because by that lemma every budget is at most $\Phi/(q-1)^2\le\Phi_*/h_*$. With $q_*^2\le s^{2/3}$ for the budget arrays, the total workspace is $O(F)$. All subroutines halt.
 \end{proof}
 
 \begin{proof}[Proof of \cref{cor:sep}(iii)]
@@ -1070,9 +1026,7 @@ Let $\mathcal L=\mathcal L_S$ for $S(n)=n$, let $\mathcal M$ be a nondeterminist
 
 \section{The almost-everywhere space hierarchy theorem}\label{app:hierarchy}
 
-We recall the standard proof. Encode deterministic machines by binary strings $\langle\mathcal M\rangle$ that list the states, so that $\mathcal M$ has at most $|\langle\mathcal M\rangle|$ states. On an input $w$ of length $n$, the machine $\mathcal D$ rejects unless $w=\langle\mathcal M\rangle10^j$ for a machine $\mathcal M$ and some $j\ge0$. It marks $S(n)$ cells on each work tape and $C_0S(n)$ cells on a counter tape, where $C_0=3+\lceil\log|\Sigma|\rceil$ for the work alphabet $\Sigma$ of $\mathcal D$, rejects if $|\langle\mathcal M\rangle|>S(n)$, and otherwise simulates $\mathcal M$ on $w$. It keeps the state of $\mathcal M$ on a work tape and keeps the work tapes of $\mathcal M$, with head marks, on tracks of one work tape, using $c_{\mathcal M}$ cells per cell of $\mathcal M$, where $c_{\mathcal M}$ depends only on the tapes and alphabet of $\mathcal M$; it copies $\langle\mathcal M\rangle$ to a work tape, using at most $S(n)$ cells, and its own input head serves $\mathcal M$. $\mathcal D$ rejects if the stored tapes would leave the marked cells or the step counter overflows; if the simulation halts, $\mathcal D$ accepts exactly when $\mathcal M$ rejects. So $\mathcal L_S=\mathcal L(\mathcal D)\in\SPACE[S]$.
-
-While the stored tapes fit, a configuration of $\mathcal M$ on $w$ is determined by its state, its input head position and the marked cells, head marks included; for $n>4$ there are at most $|\langle\mathcal M\rangle|(n+2)|\Sigma|^{S(n)}\le2^{S(n)}\cdot2^{S(n)+2}\cdot|\Sigma|^{S(n)}<2^{C_0S(n)}$ of them, since $|\langle\mathcal M\rangle|\le S(n)$ and $\log n\le S(n)$.
+We recall the standard proof. Encode deterministic machines by binary strings $\langle\mathcal M\rangle$ that list the states, so that $\mathcal M$ has at most $|\langle\mathcal M\rangle|$ states. On an input $w$ of length $n$, the machine $\mathcal D$ rejects unless $w=\langle\mathcal M\rangle10^j$ for a machine $\mathcal M$ and some $j\ge0$. It marks $S(n)$ cells on each work tape and $C_0S(n)$ cells on a counter tape, where $C_0=3+\lceil\log|\Sigma|\rceil$ for the work alphabet $\Sigma$ of $\mathcal D$, rejects if $|\langle\mathcal M\rangle|>S(n)$, and otherwise simulates $\mathcal M$ on $w$. It keeps the state of $\mathcal M$ and a copy of $\langle\mathcal M\rangle$ on work tapes, and the work tapes of $\mathcal M$, with head marks, on tracks of one work tape, $c_{\mathcal M}$ cells per cell of $\mathcal M$, where $c_{\mathcal M}$ depends only on the tapes and alphabet of $\mathcal M$; its own input head serves $\mathcal M$. $\mathcal D$ rejects if the stored tapes would leave the marked cells or the step counter overflows; if the simulation halts, $\mathcal D$ accepts exactly when $\mathcal M$ rejects. So $\mathcal L_S=\mathcal L(\mathcal D)\in\SPACE[S]$. While the stored tapes fit, a configuration of $\mathcal M$ on $w$ is determined by its state, its input head position and the marked cells, head marks included; for $n>4$ there are at most $|\langle\mathcal M\rangle|(n+2)|\Sigma|^{S(n)}\le2^{S(n)}\cdot2^{S(n)+2}\cdot|\Sigma|^{S(n)}<2^{C_0S(n)}$ of them, since $|\langle\mathcal M\rangle|\le S(n)$ and $\log n\le S(n)$.
 
 Now let $\mathcal M$ decide $\mathcal L_S$, let $n>\max(|\langle\mathcal M\rangle|,4)$, and suppose $\mathcal M$ visits at most $S(n)/c_{\mathcal M}$ work cells on all inputs of length $n$. On $w=\langle\mathcal M\rangle10^{n-|\langle\mathcal M\rangle|-1}$ the stored tapes fit, and the simulation ends before the counter overflows, because $\mathcal M$ halts and a halting deterministic computation never repeats a configuration. Then $\mathcal D$ answers the opposite of $\mathcal M$ on $w$, a contradiction, so the lemma holds with $c=1/c_{\mathcal M}$.
 
