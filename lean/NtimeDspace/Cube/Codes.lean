@@ -15,25 +15,25 @@ import Mathlib.Data.Nat.Log
 A multiset of requests is coded by the Elias gamma codes of `m + 1` (`m` the number of distinct
 weights) and, for each distinct weight in increasing order, of the gap to the previous weight and
 of the multiplicity. A label of weight at most `a ≥ 1` is coded by the codes of its two multisets,
-padded with zeros to length `w(a) = ⌊28 √a⌋ + 2`; the empty label is the only label of weight `0`,
+padded with zeros to length `len(a) = ⌊28 √a⌋ + 2`; the empty label is the only label of weight `0`,
 coded by the empty string (`w(0) = 0`).
 
 Codes are bit lists, and a code is read as the natural number whose bit `k` is the `k`-th entry
-(`ofBits`). The formula of §6.2 sums over all indices of `w(a)` bits; `sum_codes` says that summing
+(`ofBits`). The formula of §6.2 sums over all indices of `len(a)` bits; `sum_codes` says that summing
 a function of the decoded label over the indices that decode to a label of exact weight `a` is
 summing it over `Λ(a)`.
 
 ## Main results
 
-* `codeWidth`: `w(a)`; `codeWidth_sq_le`: `w(a) ≤ 30 √a` (as `w(a)^2 ≤ 900 a`).
-* `msCode_length_le`: the two codes of a label of weight at most `a ≥ 1` fit in `w(a)` bits. The
+* `codeWidth`: `len(a)`; `codeWidth_sq_le`: `len(a) ≤ 30 √a` (as `len(a)^2 ≤ 900 a`).
+* `msCode_length_le`: the two codes of a label of weight at most `a ≥ 1` fit in `len(a)` bits. The
   code of a multiset of weight `W` has at most `(8 + 8√2) √W + 1 ≤ 19.4 √W + 1` bits, by counting
   the gaps and the multiplicities at least `2^j` for every `j ≥ 1`.
 * `labelCode`, `decodeLabel`: coding and decoding. `parseMs` parses the gamma codes and accepts
   only if re-encoding the parsed multiset gives back the parsed prefix (`parseMs_msCode`,
   `msCode_append_of_parseMs`).
 * `decode_labelCode`, `labelCode_decode`: decoding inverts coding on `Λ_≤(a)`.
-* `sum_codes`: the sum over indices of `w(a)` bits equals the sum over `Λ(a)`.
+* `sum_codes`: the sum over indices of `len(a)` bits equals the sum over `Λ(a)`.
 -/
 
 namespace NtimeDspace.Cube
@@ -108,10 +108,10 @@ def msCode (σ : Multiset ℕ) : List Bool :=
       gamma (ps.getD ν 0 - (if ν = 0 then 0 else ps.getD (ν - 1) 0)) ++
         gamma (σ.count (ps.getD ν 0 - 1)))
 
-/-- **The code width** `w(a)`: `0` for `a = 0`, else `⌊28 √a⌋ + 2`. -/
+/-- **The code width** `len(a)`: `0` for `a = 0`, else `⌊28 √a⌋ + 2`. -/
 def codeWidth (a : ℕ) : ℕ := if a = 0 then 0 else Nat.sqrt (784 * a) + 2
 
-/-- `w(a) ≤ 30 √a`, as `w(a)^2 ≤ 900 a`. -/
+/-- `len(a) ≤ 30 √a`, as `len(a)^2 ≤ 900 a`. -/
 theorem codeWidth_sq_le (a : ℕ) : codeWidth a ^ 2 ≤ 900 * a := by
   unfold codeWidth
   split_ifs with ha
@@ -461,7 +461,7 @@ private theorem msCode_length_sub_one (σ : Multiset ℕ) :
     (fun _ h => one_le_distinctWts σ h) (fun _ h => sum_gapAt σ h) (fun _ h => one_le_count σ h)
 
 /-- The length bound of Lemma 4.1: the codes of the two multisets of a label of weight at most
-`a ≥ 1` fit in `w(a)` bits. -/
+`a ≥ 1` fit in `len(a)` bits. -/
 theorem msCode_length_le {a : ℕ} (ha : 1 ≤ a) (l : Label) (hl : labelWt l ≤ a) :
     (msCode l.1).length + (msCode l.2).length ≤ codeWidth a := by
   have h1 := msCode_length_sub_one l.1
@@ -564,7 +564,7 @@ theorem ofBits_toBits (w i : ℕ) (h : i < 2 ^ w) : ofBits (toBits w i) = i := b
 
 /-! ### Labels and decoding -/
 
-/-- **The code of a label** of weight at most `a`, as an index below `2^{w(a)}`. -/
+/-- **The code of a label** of weight at most `a`, as an index below `2^{len(a)}`. -/
 def labelCode (a : ℕ) (l : Label) : ℕ := if a = 0 then 0 else ofBits (msCode l.1 ++ msCode l.2)
 
 /-- Parse `n` pairs of gamma codes (a gap and a multiplicity) from the front of a bit list, the
@@ -639,7 +639,7 @@ theorem msCode_append_of_parseMs {l : List Bool} {σ : Multiset ℕ} {r : List B
     obtain ⟨rfl, rfl⟩ := h
     exact hc
 
-/-- **Decoding**: the label coded by an index of `w(a)` bits, if any, of weight at most `a` with
+/-- **Decoding**: the label coded by an index of `len(a)` bits, if any, of weight at most `a` with
 only zeros after the two codes. -/
 def decodeLabel (a i : ℕ) : Option Label :=
   if a = 0 then (if i = 0 then some (0, 0) else none) else

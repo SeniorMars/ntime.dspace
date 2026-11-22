@@ -1,6 +1,6 @@
-import Complexity.Computability.Complexity.Classes.CountingSimulation.BlockNetworks
-import Complexity.Computability.Complexity.Classes.Hierarchy.Space
-import Complexity.Computability.Machines.Turing.MultiTape.Complexity.LogSpace.CounterProgram
+import CslibFrontier.Computability.Complexity.Classes.CountingSimulation.BlockNetworks
+import CslibFrontier.Computability.Complexity.Classes.Hierarchy.Space
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.LogSpace.CounterProgram
 import Mathlib.Data.Real.Archimedean
 import Mathlib.Data.Real.Basic
 import Mathlib.LinearAlgebra.Lagrange

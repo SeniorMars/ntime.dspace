@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Charlie Cruz
 -/
 import NtimeDspace.Oracle.Classes
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Universal.Space
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Universal.InPlace
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Universal.Bit
 
 -- upstream: local-only (project scaffolding for Remark 8.3)
 

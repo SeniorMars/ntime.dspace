@@ -2,36 +2,37 @@ name = "ntimeDspace"
 version = "0.1.0"
 defaultTargets = ["NtimeDspace"]
 
+# Mathlib comes transitively through CSLib, as CSLib Frontier requires; it is not pinned here.
 [[require]]
 name = "cslib"
 git = "https://github.com/leanprover/cslib"
-rev = "82db31eec215b6843be6df283304cc02e736ddef"
+rev = "98f9a62ac1fafa0d5091bbd78bc24091c5923aab"
 
 [[require]]
-name = "mathlib"
-git = "https://github.com/leanprover-community/mathlib4"
-rev = "69552756cd8a2d2d48763cf7279fd814d6a1224d"
-
-[[require]]
-name = "complexitylib"
-git = "https://github.com/cslib-community/complexitylib"
-rev = "a696d7b149f95e241251ed0f575645d6468a9ccc"
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "628ad018a74a0d8743a1a628125137197d7d8065"
 
 [[lean_lib]]
 name = "NtimeDspace"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
 allowNonModules = true
 
 [[lean_lib]]
 name = "NtimeChallengeCross"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
 
 [[lean_lib]]
 name = "NtimeChallengeCrossWrong"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
 
 [[lean_lib]]
 name = "NtimeChallengeGeneral"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
 
 [[lean_lib]]
 name = "NtimeChallengeGeneralWrong"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false }
 
 # Anthropic's vendored 3-SAT statement (see Vendor/Ant26Ring/README.md),
 # with the options of their `eth/lakefile.toml`.

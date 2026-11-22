@@ -2,8 +2,9 @@
 
 This development proves Theorem 1.1, Corollary 1.2, Theorem 7.1, Corollary 7.2, Propositions 8.1
 and 8.2 and Remark 8.3 of [the paper](../separating-ntime-from-space.tex) for every `t(n) ≥ n`. Machines and
-complexity classes are [Complexitylib](https://github.com/cslib-community/complexitylib)'s, on
-Mathlib and CSLib. The proofs use only `propext`, `Classical.choice` and `Quot.sound`.
+complexity classes are those of [CSLib Frontier](https://github.com/cslib-community/cslib-frontier)
+(formerly Complexitylib), on Mathlib and CSLib, at the revisions pinned in
+[lakefile.toml](lakefile.toml). The proofs use only `propext`, `Classical.choice` and `Quot.sound`.
 
 The proof is the paper's: networks (§2), the formula and its evaluation (§3), label codes and the
 first clique (§4), pieces from walks on the cube (§5), and the merge, the formula's index lengths
@@ -12,7 +13,7 @@ are below `2^{O(F)}`, which gives space `O(F)` and time `2^{O(F)}`.
 
 ## Main statements
 
-Machines are Complexitylib's multitape Turing machines over the binary encoding `encBits`.
+Machines are CSLib Frontier's multitape Turing machines over the binary encoding `encBits`.
 `t/√log t` is written `t / ⌊√⌊log₂ t⌋⌋ + 1`. Theorem 1.1, where `t` need not be constructible:
 
 ```lean
@@ -32,7 +33,7 @@ theorem NtimeDspace.Crossing.ntime_ssubset_dspace :
 ```
 
 [NtimeChallengeGeneral.lean](NtimeChallengeGeneral.lean) and
-[NtimeChallengeCross.lean](NtimeChallengeCross.lean) restate the endpoints with only Complexitylib
+[NtimeChallengeCross.lean](NtimeChallengeCross.lean) restate the endpoints with only CSLib Frontier
 imports. Comparator checks the proofs against them.
 
 ## Paper to Lean
@@ -72,12 +73,29 @@ matrix ranks over `ℚ` are in [Cube/Examples.lean](NtimeDspace/Cube/Examples.le
 | §5, specialized examples and split contributions | `Cube.ex_piece`, `Cube.ex_rowSplit`, `Cube.ex_colSplit`, `Cube.ex_mixed` |
 | §5.1, the Walsh–Hadamard remark | `Cube.C_eq_prod`, `Cube.cMat_mul_self`, `Cube.hadamard_mul_self`, `Cube.hadamard_diagonalizes` |
 
-Two statements differ in form from the paper:
+Some definitions and statements differ in form from the paper:
 
+- Section 5: the paper defines the pieces `Π_k` and the factors `N↑_c`, `N↓_c` as signed counts of
+  routings and half-routings of grade `k` or `c`, with a detour of length 2 and sign −1 at the
+  corner `x`. Lean defines Laurent polynomials whose coefficient of `z^k` is that signed count: a
+  step of length `d` and sign `σ` is the monomial `σ z^d`, and a detour is the factor `1 − z²`.
+  Lemmas 5.2–5.4, Corollary 5.5 and Lemma 5.6 are proved for these polynomials (at `z = 1`, under
+  `z ↦ 1/z`, and coefficient by coefficient). Lemma 5.1 is proved in Lean as the sum of signs
+  (`Cube.walk_coeff`); the sign-reversing involution that the paper states is the one its proof
+  uses (`Finset.sum_involution` in [Cube/Walk.lean](NtimeDspace/Cube/Walk.lean)).
+- Lemma 2.2: the halting test and the counts of computations in part (d) are accept counts of
+  modified machines ([Cross/CompCount.lean](NtimeDspace/Cross/CompCount.lean)).
+- Theorem 7.1: CSLib Frontier lacks `⊕TIME`, `Mod_qTIME` and `C_=TIME`. They are defined as in §7
+  of the paper, except that a computation may also halt without accepting or rejecting, and
+  `C_=TIME` compares only the accepting and the rejecting computations.
 - Corollary 7.2: one machine decides, given a formula and `j ≤ 3m`, bit `j` of the number of
   satisfying assignments. The count is below `2^{3m}`, so this computes it.
 - Remark 8.3: `NTIME^A[n] ⊆ SPACE^A[n]` is proved for oracles decidable in linear space, not for
   every oracle. The remark's oracle is decidable in linear space.
+
+A few names differ from the paper's notation: the intermediate type `τ` of §5 is `n`, the code
+length `len(a)` of Lemma 4.1 is `Cube.codeWidth`, and the entries of a packed bundle (§6.1) are
+called streams (`rStream` for a rectangle, `vStream` for a vertical pair).
 
 The claims of §8 are implications, and so are their Lean forms. If every network with logspace
 access is counted in space `D(s)`, then 3-SAT is counted in time `2^{O(D(m))}`; at `D = s/log s`
@@ -104,12 +122,15 @@ assumption `log N = o(λ)` this is its asymptotic form.
 
 ## Building
 
-Lean `v4.36.0-rc2`. Dependencies are pinned in [lakefile.toml](lakefile.toml) and
-[lake-manifest.json](lake-manifest.json).
+Lean `v4.36.0-rc2`. The development requires CSLib Frontier at `628ad01` and CSLib at `98f9a62`;
+Mathlib (`bbff295`) comes transitively through CSLib. [lake-manifest.json](lake-manifest.json)
+records every revision. All libraries compile with `autoImplicit` and `relaxedAutoImplicit` off,
+as CSLib requires.
 
 ```sh
 cd lean
-lake exe cache get
+lake exe cache get   # Mathlib's build cache
+(cd .lake/packages/cslib-frontier && bash scripts/cache/get.sh)   # optional: CSLib Frontier's cache
 lake build
 ```
 
@@ -123,7 +144,8 @@ challenge statements and use only the standard axioms. The configs are
 changes a statement and `-sorry` replaces a proof by `sorry`. The runs need more memory than a
 laptop and were done on a computing cluster.
 
-A run on 9 November 2026 passed: both main checks succeeded, with Lean's
-paranoid kernel, and all four controls failed as they should (the changed statements as mismatches,
-the `sorry` proofs for `sorryAx`). Later commits changed only comments and
-`Cube/Examples.lean`, which the checked statements do not import.
+The run of 20 November 2026 used the pins above (CSLib Frontier `628ad01`, CSLib `98f9a62`,
+Mathlib `bbff295`). Both main checks passed with `--paranoid`, and the solution was accepted by
+the con-leche, con-ron and default Lean kernels. All four controls failed as they should: the
+changed statements as mismatches, the `sorry` proofs for `sorryAx`. An earlier run on 9 November
+2026 passed in the same way on the previous pins (Complexitylib `a696d7b`, CSLib `82db31e`).

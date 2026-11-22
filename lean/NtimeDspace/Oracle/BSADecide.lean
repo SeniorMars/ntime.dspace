@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Charlie Cruz
 -/
 import NtimeDspace.Oracle.BSA
-import Complexity.Computability.Complexity.Classes.Hierarchy
+import CslibFrontier.Computability.Complexity.Classes.Hierarchy
 
 -- upstream: local-only (project scaffolding for Remark 8.3)
 
@@ -154,7 +154,7 @@ lemma run_add_of_halted {j : ℕ} (h : (run d xs j).state = none) (m : ℕ) :
   induction m with
   | zero => rfl
   | succ m ih =>
-    rw [← Nat.add_assoc, run_succ', ih, step_of_none d xs h]
+    rw [← Nat.add_assoc, run_succ, ih, step_of_none d xs h]
 
 lemma stepOut_add_of_halted {j : ℕ} (h : (run d xs j).state = none) (m : ℕ) :
     (stepOut d xs)^[j + m] (init d, []) = (stepOut d xs)^[j] (init d, []) := by
@@ -170,7 +170,7 @@ lemma stepOut_add_of_halted {j : ℕ} (h : (run d xs j).state = none) (m : ℕ) 
 lemma run_add (i m : ℕ) : run d xs (i + m) = (fun c => (step d xs c).1)^[m] (run d xs i) := by
   induction m with
   | zero => rfl
-  | succ m ih => rw [← Nat.add_assoc, run_succ', ih, Function.iterate_succ_apply']
+  | succ m ih => rw [← Nat.add_assoc, run_succ, ih, Function.iterate_succ_apply']
 
 lemma init_state : (run d xs 0).state = some d.q₀ := rfl
 
@@ -245,14 +245,14 @@ lemma budgetStep_iterate' (i : ℕ) : ∃ j ≤ i,
     dsimp only
     split_ifs with h
     · refine ⟨j + 1, by omega, ?_, fun m hm => ?_⟩
-      · rw [run_succ', Function.iterate_succ_apply']
+      · rw [run_succ, Function.iterate_succ_apply']
         simp only [stepOut, Prod.mk.injEq, true_and]
         rw [List.take_append, List.take_take, List.take_append, List.length_take]
         congr 2
         omega
       · rcases Nat.lt_or_ge m j with hm' | hm'
         · exact hb m hm'
-        · rw [show m = j by omega, run_succ']; exact h
+        · rw [show m = j by omega, run_succ]; exact h
     · exact ⟨j, by omega, rfl, hb⟩
 
 /-- Whether the budgeted universal machine reports acceptance: halted with output `[1]`. -/

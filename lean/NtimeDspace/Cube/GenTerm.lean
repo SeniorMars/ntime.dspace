@@ -317,7 +317,7 @@ theorem cubeProg_fuel (S : Setup) (hT : CubeIn S.G w par T S.P B S.fw S.K H) :
 
 /-- **The value of the generated recursion**: `Z(G) mod 2^P`, for a good setup with
 `2K = 2^(2^D)`, a network with nonnegative vertex functions, a weight bound
-`A ≥ 12 (Φ₀ / 2^D) + 1`, a reader fuel `B ≥ w(A) + 2`, `ℓ ≥ 1`, a bound `c` on the cost of the
+`A ≥ 12 (Φ₀ / 2^D) + 1`, a reader fuel `B ≥ len(A) + 2`, `ℓ ≥ 1`, a bound `c` on the cost of the
 formula at every fuel, and a fuel `H ≥ c / ℓ + 1`. -/
 theorem cubeProg_value (S : Setup) (hS : S.Good) {D A : ℕ} (he : 2 * S.K = 2 ^ 2 ^ D)
     (hA : 12 * (S.C₀.potential / 2 ^ D) + 1 ≤ A) (hB : codeWidth A + 2 ≤ B) (hnn : EvalNonneg S.G)

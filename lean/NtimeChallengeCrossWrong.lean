@@ -1,6 +1,6 @@
-import Complexity.Computability.Complexity.Classes.Time
-import Complexity.Computability.Complexity.Classes.Space.Basic
-import Complexity.Computability.Machines.Turing.MultiTape.Encodings.List
+import CslibFrontier.Computability.Complexity.Classes.Time
+import CslibFrontier.Computability.Complexity.Classes.Space.Basic
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.List
 
 /-!
 # Comparator challenge: Theorem 1.1 at linear time

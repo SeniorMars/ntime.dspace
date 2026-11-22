@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Charlie Cruz
 -/
 import NtimeDspace.Oracle.BSADecide
-import Complexity.Computability.Machines.Turing.MultiTape.Complexity.BigO.FunProp
-import Complexity.Computability.Machines.Turing.MultiTape.Complexity.InSpaceLib
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.BigO.FunProp
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.InSpaceLib
 
 -- upstream: local-only (project scaffolding for Remark 8.3)
 
@@ -110,13 +110,13 @@ theorem computableInSpace_BSA : open scoped Classical in
   have hdr : ComputableInO dropFrame encBits encBits (fun x => x.length) fun x => x.length :=
     ComputableInO.of_linear (.of_dropFrame fun _ => rfl)
   have hdesc := hdec.inO.comp hu
-  have hsym := Universal.computableTidilyInDegree_map_eBit.inO_one.computableInO.comp (hu.comp hdr)
+  have hsym := Universal.computableInO_map_eBit.comp (hu.comp hdr)
   have hbU := ComputableInO.lengthUnary.comp (hdr.comp hdr)
   have hclock := ((ComputableInDegree.two_pow_length encUnary).inO_one.comp_linear
     (ComputableInDegree.unary_succ.inO_one.comp hbU)).of_enc_eq (encC := encNat)
     (g := fun q : List Bool => 2 ^ (bsaBudget q + 1)) fun q => by
       simp only [Function.comp_apply, encUnary_apply, List.length_replicate, bsaBudget]
-  have hU := computableTidilyInO_budgetedUniversal.computableInO.comp
+  have hU := computableInO_budgetedUniversal.comp
     (hdesc.prod (hsym.prod (hclock.prod hbU)))
   have hacc := (ComputableInDegree.of_finite (encIn := encBool) (encMid := encBool)
     (fun b : Bool => !b)).inO_one.comp_linear (Cslib.Complexity.Diagonal.computableInO_verdict.comp hU)

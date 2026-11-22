@@ -1,4 +1,5 @@
-import Complexity.Computability.Complexity.Classes.Hierarchy.Space
+import CslibFrontier.Computability.Complexity.Classes.Hierarchy.Space
+import CslibFrontier.Computability.Complexity.Classes.Hierarchy.TinyDesc
 
 /-!
 # The almost-everywhere space hierarchy theorem (Lemma 2.5)
@@ -73,7 +74,7 @@ theorem setOf_spaceDiagonal_notMem_DSPACE_of_frequently {f G : ℕ → ℕ} (hn 
   obtain ⟨N, hN⟩ := eventually_atTop.mp (hpoly.and eventually_four_mul_length_encNat_le)
   -- a length beyond `N`, beyond the description, at which the gap holds
   obtain ⟨n, hnN, hgap⟩ := (hfG (2 * e * (c₁ + c₂) + 2 * P)).forall_exists_of_atTop
-    (N + 2 ^ (eDesc (desc eS eBit tm)).length + 2 * (eDesc (desc eS eBit tm)).length + 1)
+    (N + 2 ^ 2 ^ (eDesc (desc eS eBit tm)).length + 2 * (eDesc (desc eS eBit tm)).length + 1)
   have h₁ : 2 * e * (c₁ + c₂) * f n + 2 * e * (c₁ + c₂) ≤ G n := by
     refine le_trans ?_ hgap
     have := Nat.mul_le_mul_right (f n) (Nat.le_add_right (2 * e * (c₁ + c₂)) (2 * P))
@@ -84,15 +85,17 @@ theorem setOf_spaceDiagonal_notMem_DSPACE_of_frequently {f G : ℕ → ℕ} (hn 
     omega
   set pad := List.replicate (n - (2 * (eDesc (desc eS eBit tm)).length + 1)) false
   have hpow := Nat.one_le_two_pow (n := (eDesc (desc eS eBit tm)).length)
+  have hpow₂ := Nat.one_le_two_pow (n := 2 ^ (eDesc (desc eS eBit tm)).length)
   have hlen : (frame (eDesc (desc eS eBit tm)) ++ pad).length =
       2 * (eDesc (desc eS eBit tm)).length + 1 + pad.length := by
     rw [List.length_append, length_frame]
   have hpadlen : pad.length = n - (2 * (eDesc (desc eS eBit tm)).length + 1) :=
     List.length_replicate ..
-  have hshort : shortDesc (frame (eDesc (desc eS eBit tm)) ++ pad) = true := by
-    rw [shortDesc, unframe_frame_append, hlen]
-    exact decide_eq_true (by omega)
-  generalize hx : frame (eDesc (desc eS eBit tm)) ++ pad = x at hlen hshort
+  have htiny : tinyDesc (frame (eDesc (desc eS eBit tm)) ++ pad) = true := by
+    rw [tinyDesc, unframe_frame_append, hlen]
+    refine decide_eq_true (Nat.lt_size.mpr ?_).le
+    omega
+  generalize hx : frame (eDesc (desc eS eBit tm)) ++ pad = x at hlen htiny
   have hxn : x.length = n := by omega
   rw [← hxn] at h₁ h₂
   obtain ⟨h₃, h₄⟩ := hN x.length (by omega)
@@ -145,7 +148,7 @@ theorem setOf_spaceDiagonal_notMem_DSPACE_of_frequently {f G : ℕ → ℕ} (hn 
   -- so the diagonal negates the answer of the decider
   have hd : spaceDiagonal G x = !g x := by
     subst hx
-    exact spaceDiagonal_desc eS tm pad G hshort hbudget hhalt hout
+    exact spaceDiagonal_desc eS tm pad G htiny hbudget hhalt hout
   have hgx := hg x
   simp only [Set.mem_ofPred_eq, hd] at hgx
   revert hgx

@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Charlie Cruz
 -/
 import NtimeDspace.Oracle.Machine
-import Complexity.Computability.Complexity.Classes.Space.Basic
-import Complexity.Computability.Complexity.Classes.Time
+import CslibFrontier.Computability.Complexity.Classes.Space.Basic
+import CslibFrontier.Computability.Complexity.Classes.Time
 
 -- upstream: local-only (project scaffolding for Remark 8.3)
 

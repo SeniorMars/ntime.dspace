@@ -5,7 +5,7 @@ Authors: Charlie Cruz
 -/
 import NtimeDspace.Oracle.SimComp
 import NtimeDspace.Oracle.SimSize
-import Complexity.Computability.Machines.Turing.MultiTape.Complexity.LogSpace.QueryMachine
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.LogSpace.QueryMachine
 
 -- upstream: local-only (project scaffolding for Remark 8.3)
 

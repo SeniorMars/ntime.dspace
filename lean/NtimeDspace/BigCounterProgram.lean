@@ -1,5 +1,5 @@
 import NtimeDspace.ComplexityReuse
-import Complexity.Computability.Machines.Turing.MultiTape.Complexity.LogSpace.CounterProgram
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.LogSpace.CounterProgram
 
 /-!
 # Counter programs with large registers
@@ -22,7 +22,7 @@ registers. -/
 theorem length_encConfig_le (P : CounterProgram) {s : Config} (label : s.1 ≤ P.maxLabel) :
     (Simulation.encConfig s).length ≤
       2 * (encNat P.maxLabel).length + 1 + (encList encNat s.2).length := by
-  have := ComputableTidilyInO.length_encNat_mono label
+  have := length_encNat_mono label
   simp only [length_encPair]
   omega
 
@@ -44,11 +44,11 @@ theorem simultaneous_bounds (P : CounterProgram) {α β : Type} {enc : α ↪ Li
   obtain ⟨c, hc⟩ := registers
   refine ComplexityReuse.query_simultaneous_bounds (encState := Simulation.encConfig)
     P.toQueryMachine
-    (Simulation.query_inSpace (P := P)).computableInSpace
-    (Simulation.exec_inSpace (P := P)).computableInSpace
-    (Simulation.emitted_inSpace (P := P)).computableInSpace
-    (Simulation.halted_inSpace (P := P)).computableInSpace
-    (Simulation.finish_inSpace (P := P)).computableInSpace
+    (Simulation.query_inSpace (P := P))
+    (Simulation.exec_inSpace (P := P))
+    (Simulation.emitted_inSpace (P := P))
+    (Simulation.halted_inSpace (P := P))
+    (Simulation.finish_inSpace (P := P))
     time halts firstHalt output budget logarithmic
     ⟨2 * (encNat P.maxLabel).length + 1 + c, fun a t ht => ?_⟩
   have positive : 1 ≤ budget a := (Nat.le_add_left _ _).trans (logarithmic a)

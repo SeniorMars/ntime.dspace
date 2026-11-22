@@ -3,9 +3,14 @@ Copyright (c) 2026 Charlie Cruz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Charlie Cruz
 -/
-import Complexity.Computability.Machines.Turing.MultiTape.Universal.Compose
-import Complexity.Computability.Machines.Turing.MultiTape.Universal.Decode
-import Complexity.Computability.Machines.Turing.MultiTape.Universal.SpaceBudget
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Universal.Complexity
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.LogSpace.Composition.Recompute
+import CslibFrontier.Computability.Machines.Turing.MultiTape.HaltsAt
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.Doubled
+import CslibFrontier.Computability.Machines.Turing.MultiTape.TapeLemmas
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Universal.InPlace
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Universal.Decode
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Universal.SpaceBudget
 
 -- upstream: local-only (project scaffolding for Remark 8.3)
 

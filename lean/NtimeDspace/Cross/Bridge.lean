@@ -1,5 +1,5 @@
 import NtimeDspace.Cross.EdgeNetBasic
-import Complexity.Computability.Circuit.Frontier.TensorNetwork.Explicit
+import CslibFrontier.Computability.Circuit.Frontier.TensorNetwork.Explicit
 
 /-!
 # From Complexitylib's described networks to edge networks

@@ -136,7 +136,7 @@ theorem val_minT' {a b : Term} {x y : ℕ} (ha : Val w a env x) (hb : Val w b en
   · simp [h, min_eq_right h.le]
   · simp [h, min_eq_left (by omega : x ≤ y)]
 
-theorem bd_minT' {a b : Term} (ha : Bd w M a env) (hb : Bd w M b env) (hva : Val w a env x)
+theorem bd_minT' {a b : Term} {x y : ℕ} (ha : Bd w M a env) (hb : Bd w M b env) (hva : Val w a env x)
     (hvb : Val w b env y) : Bd w M (minT' a b) env :=
   bd_ite (bd_lt hb ha) (val_lt hvb hva) (fun _ => hb) (fun _ => ha)
 

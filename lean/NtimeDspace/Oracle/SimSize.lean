@@ -3,9 +3,13 @@ Copyright (c) 2026 Charlie Cruz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Charlie Cruz
 -/
-import Complexity.Computability.Complexity.Classes.Space.Basic
-import Complexity.Computability.Complexity.Classes.Time
-import Complexity.Computability.Machines.Turing.MultiTape.Encodings.NatLength
+import CslibFrontier.Computability.Complexity.Classes.Space.Basic
+import CslibFrontier.Computability.Complexity.Classes.Time
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.NatLength
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Universal.Space
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Universal.InPlace
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Universal.Bit
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Universal.Bound
 
 -- upstream: local-only (project scaffolding for Remark 8.3)
 
@@ -233,7 +237,7 @@ lemma natAbs_lt_card_visited (f : ℕ → ℤ) (h0 : f 0 = 0) (hstep : ∀ j, |f
 
 lemma length_eTape_le_card {t : Tape} {V : Finset ℤ} (hc : TapeCovered t V)
     (hh : t.head.natAbs < V.card) (hv : TapeBits t) : (eTape t).length ≤ 21 * V.card := by
-  have h₁ := length_encInt_le t.head
+  have h₁ := length_encIntUnary_le t.head
   have h₂ := length_cells_le (D := 1) fun o ho => hv o (List.mem_append_left t.right ho)
   have h₃ := length_cells_le (D := 1) fun o ho => hv o (List.mem_append_right t.left ho)
   have h₄ := hc.length_le

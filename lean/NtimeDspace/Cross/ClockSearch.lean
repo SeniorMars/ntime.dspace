@@ -6,8 +6,8 @@ Authors: Charlie Cruz
 import NtimeDspace.Cross.ExactTerm
 import NtimeDspace.Cross.SqrtLogGrowth
 import NtimeDspace.ProgClock
-import Complexity.Computability.Complexity.Classes.CountingSimulation.Interfaces
-import Complexity.Computability.Complexity.Classes.Time.AcceptCount
+import CslibFrontier.Computability.Complexity.Classes.CountingSimulation.Interfaces
+import CslibFrontier.Computability.Complexity.Classes.Time.AcceptCount
 
 -- upstream: local-only (the doubling clocks of Theorem 2.4 for a general test)
 

@@ -1,7 +1,7 @@
 import NtimeDspace.Cross.SqrtLogSublinear
 import NtimeDspace.SumProduct.Closed
-import Complexity.Computability.Complexity.Classes.CountingSimulation.Interfaces
-import Complexity.Computability.Complexity.Classes.Time.AcceptCount
+import CslibFrontier.Computability.Complexity.Classes.CountingSimulation.Interfaces
+import CslibFrontier.Computability.Complexity.Classes.Time.AcceptCount
 
 /-!
 # The clocked counter (interface between Theorems 2.3 and 2.4 at an arbitrary clock)

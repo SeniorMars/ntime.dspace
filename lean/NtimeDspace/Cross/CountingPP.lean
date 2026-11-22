@@ -6,7 +6,7 @@ Authors: Charlie Cruz
 import NtimeDspace.Cross.ClockSearch
 import NtimeDspace.Cross.ClockedPrograms
 import NtimeDspace.HaltCount
-import Complexity.Computability.Complexity.Classes.PP.Time
+import CslibFrontier.Computability.Complexity.Classes.PP.Time
 
 -- upstream: local-only (Theorem 7.1 for unbounded- and bounded-error time)
 

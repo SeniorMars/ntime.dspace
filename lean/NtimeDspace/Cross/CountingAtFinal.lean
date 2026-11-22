@@ -84,7 +84,7 @@ theorem generalSimulationAt_divLog_of_blockBitsAt : GeneralSimulationAt DivLog :
 theorem ntime_subset_dspace_divLog_of_blockBitsAt (t : ℕ → ℕ) (ht : ∀ n, n ≤ t n) :
     NTIME encBits t ⊆ DSPACE encBits (fun n => t n / ((t n).log2 + 1)) :=
   (ntime_subset_dspace_of_blockBitsAt scale_divLog carryFits_divLog (blockBitsAt_divLog_iff.mp h)
-    t ht).trans (DSPACE_subset_of_le_mul_add 5 5 fun n => divLog_le (t n))
+    t ht).trans (DSPACE_mono_of_le_mul_add (C := 5) fun n => divLog_le (t n))
 
 /-- **Theorem 7.1 for `PPTIME` at `n / log n`, from Theorem 2.3 at `n / log n`**: every problem
 in `PPTIME[t]`, `t(n) ≥ n`, is decided in simultaneous time `2 ^ (C · DivLog (t n))` and space
@@ -97,13 +97,13 @@ theorem pptime_decidedAt_divLog_of_blockBitsAt {t : ℕ → ℕ} (ht : ∀ n, n 
 theorem pptime_subset_dspace_divLog_of_blockBitsAt (t : ℕ → ℕ) (ht : ∀ n, n ≤ t n) :
     PPTIME encBits t ⊆ DSPACE encBits (fun n => t n / ((t n).log2 + 1)) :=
   (pptime_subset_dspace_of_blockBitsAt scale_divLog carryFits_divLog (blockBitsAt_divLog_iff.mp h)
-    t ht).trans (DSPACE_subset_of_le_mul_add 5 5 fun n => divLog_le (t n))
+    t ht).trans (DSPACE_mono_of_le_mul_add (C := 5) fun n => divLog_le (t n))
 
 /-- **`BPTIME[t] ⊆ DSPACE[t / log t]` from Theorem 2.3 at `n / log n`**, for every `t(n) ≥ n`. -/
 theorem bptime_subset_dspace_divLog_of_blockBitsAt (t : ℕ → ℕ) (ht : ∀ n, n ≤ t n) :
     BPTIME encBits t ⊆ DSPACE encBits (fun n => t n / ((t n).log2 + 1)) :=
   (bptime_subset_dspace_of_blockBitsAt scale_divLog carryFits_divLog (blockBitsAt_divLog_iff.mp h)
-    t ht).trans (DSPACE_subset_of_le_mul_add 5 5 fun n => divLog_le (t n))
+    t ht).trans (DSPACE_mono_of_le_mul_add (C := 5) fun n => divLog_le (t n))
 
 end DivLog
 

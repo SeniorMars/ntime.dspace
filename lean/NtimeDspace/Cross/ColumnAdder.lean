@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Charlie Cruz
 -/
 import NtimeDspace.Cross.ExactClocked
-import Complexity.Computability.Complexity.Classes.CountingSimulation.BlockNetworks
+import CslibFrontier.Computability.Complexity.Classes.CountingSimulation.BlockNetworks
 
 -- upstream: local-only (the column adder of separating-ntime-from-space.tex, proof of Theorem 7.1)
 

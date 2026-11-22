@@ -7,7 +7,7 @@ import NtimeDspace.Cross.SqrtLogSublinear
 import NtimeDspace.Oracle.BSAComp
 import NtimeDspace.Oracle.NSimComp
 import NtimeDspace.Oracle.OneQuery
-import Complexity.Computability.Complexity.Classes.Hierarchy.Space
+import CslibFrontier.Computability.Complexity.Classes.Hierarchy.Space
 
 -- upstream: local-only (project scaffolding for Remark 8.3)
 
@@ -94,7 +94,7 @@ theorem spaceo_bsa_eq_dspace : SPACEO BSA (fun n => n) = DSPACE encBits (fun n =
   calc SPACEO BSA (fun n => n) ⊆ SPACEO BSA (fun n => n + 1) := SPACEO_mono fun n => by omega
     _ ⊆ DSPACE encBits (fun n => n + 1) :=
         dspace_bsa_subset_dspace fun n => by have := Nat.log2_le_self n; omega
-    _ ⊆ DSPACE encBits (fun n => n) := DSPACE_subset_of_le_mul_add 1 1 fun n => by omega
+    _ ⊆ DSPACE encBits (fun n => n) := DSPACE_mono_of_le_mul_add (C := 1) fun n => by omega
 
 /-- **Remark 8.3, the collapse:** `TIME^BSA[n] = SPACE^BSA[n] = SPACE[n] ⊆ NTIME^BSA[n]`. -/
 theorem relativization_collapse_bsa :
@@ -137,7 +137,7 @@ theorem separation_does_not_relativize_bsa :
   have hsub : DSPACE encBits (fun n => n) ⊆ DSPACE encBits SqrtLog :=
     (space_subset_ntime_bsa.trans h).trans (dspace_bsa_subset_dspace log2_add_one_le_sqrtLog)
   have hss : DSPACE encBits SqrtLog ⊂ DSPACE encBits (fun n => n) :=
-    DSPACE_ssubset_DSPACE spaceConstructible_id (fun n => le_rfl) sqrtLog_sublinear
+    DSPACE_ssubset_DSPACE spaceConstructible_id (fun n => Nat.log2_le_self n) sqrtLog_sublinear
   exact hss.2 hsub
 
 end NtimeDspace.Cross.Relativization

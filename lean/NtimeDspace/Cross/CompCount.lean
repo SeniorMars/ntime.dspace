@@ -16,8 +16,8 @@ A computation of length `h ≤ τ` is represented by its *canonical* coin string
 `h` choices followed by `false`s (`CanonFrom`: every coin read after the halting step is `false`).
 `compCount m out x τ` counts the canonical coin strings of length `τ` whose run halts with output
 `out`, i.e. the computations of length at most `τ` with that output. This is the variant count of
-the paper's Lemma 2.2 (d), over choice strings with a zero bit at every step where at most one
-transition applies, in particular after the machine has halted. Once every run of length `τ₁` has
+the paper's Lemma 2.2 (d), over choice strings with a zero bit at every step after the machine has
+halted. Once every run of length `τ₁` has
 halted, the count no longer depends on the clock (`compCount_eq_of_halted`).
 
 Two tables reduce these counts to accept counts, to which the clocked bits (`ClockedBits`) apply:

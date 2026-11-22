@@ -1,5 +1,5 @@
-import Complexity.Computability.Complexity.Classes.Hierarchy.Space
-import Complexity.Computability.Machines.Turing.MultiTape.Complexity.LogSpace.QueryMachine
+import CslibFrontier.Computability.Complexity.Classes.Hierarchy.Space
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.LogSpace.QueryMachine
 
 /-!
 Pointwise interfaces for reusing the pinned query-machine compiler and its
@@ -128,6 +128,6 @@ theorem conditional_linear_separation {space : ℕ → ℕ}
       Cslib.Complexity.DSPACE encBits (fun n => n) := by
   exact lt_of_le_of_lt simulation
     (Cslib.Complexity.DSPACE_ssubset_DSPACE Cslib.Complexity.spaceConstructible_id
-      (fun _ => le_rfl) strictGap)
+      (fun n => Nat.log2_le_self n) strictGap)
 
 end NtimeDspace.ComplexityReuse

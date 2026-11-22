@@ -3,7 +3,7 @@
 import NtimeDspace.Cross.GeneralFinal
 import NtimeDspace.Cross.CountingClasses
 import NtimeDspace.Cross.CubeFinal
-import Complexity.Computability.Complexity.Classes.Space.Nondeterministic
+import CslibFrontier.Computability.Complexity.Classes.Space.Nondeterministic
 
 /-!
 # Theorem 7.1, unconditionally

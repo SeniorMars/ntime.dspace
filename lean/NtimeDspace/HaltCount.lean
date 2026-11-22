@@ -1,4 +1,4 @@
-import Complexity.Computability.Complexity.Classes.Time.AcceptCount
+import CslibFrontier.Computability.Complexity.Classes.Time.AcceptCount
 
 /-!
 # Detecting halting by an accepting count

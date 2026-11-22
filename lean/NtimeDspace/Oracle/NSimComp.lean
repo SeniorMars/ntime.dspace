@@ -4,9 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Charlie Cruz
 -/
 import NtimeDspace.Oracle.NSimStep
-import Complexity.Computability.Machines.Turing.MultiTape.Complexity.BigO.Constructible
-import Complexity.Computability.Machines.Turing.MultiTape.Complexity.BigO.FunProp
-import Complexity.Computability.Machines.Turing.MultiTape.Universal.PolyTime
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.BigO.Constructible
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.BigO.FunProp
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Universal.PolyTime
 
 -- upstream: local-only (project scaffolding for Remark 8.3)
 
@@ -294,7 +294,7 @@ theorem NTIMEO_subset_DSPACE {A : Set (List Bool)}
     budget_comp (of_inO ComputableInO.natToUnary) hT ⟨c₁ + c₂, fun x => by simp only; nlinarith⟩
   have hxs : ComputableInSpace (fun x : List Bool => x.map eBit) encBits (encList encUnary)
       fun x => x.length :=
-    (of_inO Universal.computableTidilyInDegree_map_eBit.inO_one.computableInO).weaken
+    (of_inO Universal.computableInO_map_eBit).weaken
       ⟨1, fun x => by simp⟩
   have hinit : ComputableInSpace (fun x : List Bool =>
       (((x.map eBit, c₁ * x.length + c₂), (0, false)) : Y)) encBits encY fun x => x.length :=

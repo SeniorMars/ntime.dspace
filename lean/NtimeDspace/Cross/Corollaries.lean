@@ -1,6 +1,6 @@
 import NtimeDspace.Cross.Hierarchy
 import NtimeDspace.Cross.ScaleInterface
-import Complexity.Computability.Complexity.Classes.Space.Nondeterministic
+import CslibFrontier.Computability.Complexity.Classes.Space.Nondeterministic
 
 /-!
 # Corollary 1.2 from Theorem 1.1 for every time bound
@@ -64,7 +64,7 @@ theorem DSPACE_subset_NSPACE {α : Type} {enc : α ↪ List Bool} {s : ℕ → �
 /-- A nonvacuity check for `NSPACE`: the diagonal language within space `G` is in `NSPACE[G]`. -/
 theorem setOf_spaceDiagonal_mem_NSPACE {G : ℕ → ℕ} (hG : SpaceConstructible G)
     (hn : ∀ n, n ≤ G n) : {x | spaceDiagonal G x = true} ∈ NSPACE encBits G :=
-  DSPACE_subset_NSPACE (setOf_spaceDiagonal_mem_DSPACE hG hn)
+  DSPACE_subset_NSPACE (setOf_spaceDiagonal_mem_DSPACE hG fun n => (Nat.log2_le_self n).trans (hn n))
 
 /-! ### Theorem 1.1 as a class inclusion -/
 
@@ -86,13 +86,14 @@ theorem eventually_sqrtLog_comp_gap {t : ℕ → ℕ} (ht : ∀ n, n ≤ t n) (c
 theorem ntime_ssubset_dspace_of_general (h : GeneralSimulation) {t : ℕ → ℕ}
     (hsc : SpaceConstructible t) (ht : ∀ n, n ≤ t n) : NTIME encBits t ⊂ DSPACE encBits t :=
   lt_of_le_of_lt (ntime_subset_dspace_sqrtLog_of_general h ht)
-    (DSPACE_ssubset_DSPACE hsc ht (eventually_sqrtLog_comp_gap ht))
+    (DSPACE_ssubset_DSPACE hsc (fun n => (Nat.log2_le_self n).trans (ht n)) (eventually_sqrtLog_comp_gap ht))
 
 /-- The witness of Corollary 1.2 (i): the diagonal language within space `t` is in `NSPACE[t]`
 (and `DSPACE[t]`) but not in `NTIME[t]`. -/
 theorem setOf_spaceDiagonal_notMem_NTIME (h : GeneralSimulation) {t : ℕ → ℕ}
     (ht : ∀ n, n ≤ t n) : {x | spaceDiagonal t x = true} ∉ NTIME encBits t := fun hmem =>
-  setOf_spaceDiagonal_notMem_DSPACE ht (eventually_sqrtLog_comp_gap ht)
+  setOf_spaceDiagonal_notMem_DSPACE_of_frequently ht
+    (fun c => (eventually_sqrtLog_comp_gap ht c).frequently)
     (ntime_subset_dspace_sqrtLog_of_general h ht hmem)
 
 /-- **Corollary 1.2 (i), nondeterministic space:** `NTIME[t] ⊊ NSPACE[t]` for every
@@ -122,7 +123,7 @@ theorem ntime_ssubset_dspace_of_generalAt {D : ℕ → ℕ} (hD : Scale D) (h : 
     {t : ℕ → ℕ} (hsc : SpaceConstructible t) (ht : ∀ n, n ≤ t n) :
     NTIME encBits t ⊂ DSPACE encBits t :=
   lt_of_le_of_lt (ntime_subset_dspace_of_generalAt h ht)
-    (DSPACE_ssubset_DSPACE hsc ht fun c => (tendsto_atTop_mono ht tendsto_id).eventually (hD.sublinear c))
+    (DSPACE_ssubset_DSPACE hsc (fun n => (Nat.log2_le_self n).trans (ht n)) fun c => (tendsto_atTop_mono ht tendsto_id).eventually (hD.sublinear c))
 
 /-- Corollary 1.2 (i) at a scale `D`, nondeterministic space: `NTIME[t] ⊊ NSPACE[t]`. -/
 theorem ntime_ssubset_nspace_of_generalAt {D : ℕ → ℕ} (hD : Scale D) (h : GeneralSimulationAt D)
@@ -147,7 +148,7 @@ theorem ntime_mul_sqrtLog_subset_dspace (h : GeneralSimulation) {t : ℕ → ℕ
     fun n => (ht n).trans (le_max_right _ _)
   refine (NTIME_mono fun n => le_max_left _ (t n)).trans
     ((ntime_subset_dspace_sqrtLog_of_general h hT).trans
-      (DSPACE_subset_of_le_mul_add 1 1 fun n => ?_))
+      (DSPACE_mono_of_le_mul_add (C := 1) fun n => ?_))
   rcases Nat.eq_zero_or_pos (Nat.sqrt (t n).log2) with h0 | h0
   · rw [h0, Nat.mul_zero, Nat.max_eq_right (Nat.zero_le _)]
     unfold SqrtLog
@@ -194,7 +195,7 @@ def hardLanguage : Set (List Bool) := {x | spaceDiagonal (fun n => n) x = true}
 
 /-- The language of Corollary 1.2 (iii) is in `DSPACE[n]`. -/
 theorem hardLanguage_mem_DSPACE : hardLanguage ∈ DSPACE encBits (fun n => n) :=
-  setOf_spaceDiagonal_mem_DSPACE spaceConstructible_id (fun _ => le_rfl)
+  setOf_spaceDiagonal_mem_DSPACE spaceConstructible_id (fun n => Nat.log2_le_self n)
 
 /-- **Corollary 1.2 (iii) for one machine.** Every nondeterministic machine deciding the diagonal
 language within linear space, or its complement (every branch halting, acceptance by some

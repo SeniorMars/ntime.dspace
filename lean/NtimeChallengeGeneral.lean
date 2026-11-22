@@ -1,9 +1,9 @@
-import Complexity.Computability.Complexity.Classes.Time
-import Complexity.Computability.Complexity.Classes.PP.Time
-import Complexity.Computability.Complexity.Classes.Space.Basic
-import Complexity.Computability.Complexity.Classes.Space.Nondeterministic
-import Complexity.Computability.Complexity.Classes.Constructible
-import Complexity.Computability.Machines.Turing.MultiTape.Encodings.List
+import CslibFrontier.Computability.Complexity.Classes.Time
+import CslibFrontier.Computability.Complexity.Classes.PP.Time
+import CslibFrontier.Computability.Complexity.Classes.Space.Basic
+import CslibFrontier.Computability.Complexity.Classes.Space.Nondeterministic
+import CslibFrontier.Computability.Complexity.Classes.Constructible
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.List
 
 /-!
 # Comparator challenge: Theorem 1.1, Corollary 1.2 and Theorem 7.1 (PP, BP) for every `t(n) ≥ n`

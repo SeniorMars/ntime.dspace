@@ -1,5 +1,5 @@
 import NtimeDspace.ArithHelpers
-import Complexity.Computability.Complexity.Classes.CountingSimulation.BlockNetworks
+import CslibFrontier.Computability.Complexity.Classes.CountingSimulation.BlockNetworks
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 
