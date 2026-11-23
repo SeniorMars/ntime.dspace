@@ -24,6 +24,13 @@ Since the simulation computes every bit of the count, the same bound holds for `
 Reaching space `t/log t` this way would count the satisfying assignments of 3-CNF formulas
 faster than any known algorithm.
 
+## Alternating time
+
+We also have a proof that `NTIME[t] ⊆ ATIME[O(n + t/√log t)]` for `t(n) ≥ n`, with random access
+to the input. Since `ATIME[t] ⊆ SPACE[t]`, Theorem 1.1 follows from it. This is the main way we
+will rewrite the proof in the next version of the paper. It is not yet written up or formalized
+here.
+
 ## Lean
 
 [lean/](lean/) proves Theorem 1.1, Corollary 1.2, Theorem 7.1, Corollary 7.2, Propositions 8.1
