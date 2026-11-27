@@ -4,7 +4,7 @@ Charlie Cruz · November 10, 2026 · [PDF](separating-ntime-from-space.pdf) · [
 
 Every nondeterministic multitape Turing machine running in time `t(n) ≥ n` can be simulated
 deterministically in space `O(t/√log t)`. By the space hierarchy theorem,
-`NTIME[n] ⊊ SPACE[n]`. The draft is unrefereed. The proof is verified in Lean.
+`NTIME[n] ⊊ DSPACE[n]`. The draft is unrefereed. The proof is verified in Lean.
 
 We found the result on Monday, October 26, 2026, the day the refutation of the Exponential Time
 Hypothesis came out. Since then we have written a better account, checked the mathematics and
@@ -26,19 +26,19 @@ faster than any known algorithm.
 
 ## Alternating time
 
-We also have a proof that `NTIME[t] ⊆ ATIME[O(n + t/√log t)]` for `t(n) ≥ n`, with random access
-to the input. Since `ATIME[t] ⊆ SPACE[t]`, Theorem 1.1 follows from it. This is the main way we
-will rewrite the proof in the next version of the paper. It is not yet written up or formalized
-here.
+We also have a proof that `NTIME[t] ⊆ ATIME[O(n + t/√log t)]` for `t(n) ≥ n` (and
+`ATIME[O(t/√log t)]` with random access to the input). Since `ATIME[t] ⊆ DSPACE[t]`, Theorem 1.1
+follows from it. This is the main way we will rewrite the proof in the next version of the paper.
+It is not yet written up or formalized here.
 
 ## Lean
 
 [lean/](lean/) proves Theorem 1.1, Corollary 1.2, Theorem 7.1, Corollary 7.2, Propositions 8.1
 and 8.2 and Remark 8.3 for every `t(n) ≥ n`, together with the implications of §8 and the examples
-and remarks of §5. It uses Complexitylib's definitions of machines and
-classes and only Lean's standard axioms. [Comparator](https://github.com/leanprover/comparator)
-confirms that the main endpoints prove statements written against Complexitylib alone. See
-[lean/README.md](lean/README.md).
+and remarks of §5. It uses [CSLib Frontier](https://github.com/cslib-community/cslib-frontier)'s
+definitions of machines and classes and only Lean's standard axioms.
+[Comparator](https://github.com/leanprover/comparator) confirms that the main endpoints prove
+statements written against CSLib Frontier alone. See [lean/README.md](lean/README.md).
 
 ## Building
 
